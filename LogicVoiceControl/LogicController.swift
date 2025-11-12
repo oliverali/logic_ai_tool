@@ -24,9 +24,23 @@ class LogicController {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
         
-        // Handle multi-line scripts by using -e for each line, or use a temporary file
-        // For simplicity, we'll use -e with the full script (works for single and multi-line)
-        process.arguments = ["-e", appleScript]
+        // Use temporary file for commands that might have parsing issues (like "track N")
+        // This avoids AppleScript's parser limitations with certain syntax patterns
+        let tempDir = FileManager.default.temporaryDirectory
+        let tempFile = tempDir.appendingPathComponent("logic_script_\(UUID().uuidString).applescript")
+        
+        do {
+            // Write script to temporary file
+            try appleScript.write(to: tempFile, atomically: true, encoding: .utf8)
+            
+            // Execute using the temporary file (osascript can execute .applescript files directly)
+            process.arguments = [tempFile.path]
+            
+            // Note: We'll clean up the temp file after the process completes
+        } catch {
+            appState.setError("Failed to create temporary script file: \(error.localizedDescription)")
+            return
+        }
         
         let pipe = Pipe()
         let errorPipe = Pipe()
@@ -36,6 +50,9 @@ class LogicController {
         do {
             try process.run()
             process.waitUntilExit()
+            
+            // Clean up temporary file
+            try? FileManager.default.removeItem(at: tempFile)
             
             let status = process.terminationStatus
             
@@ -63,6 +80,8 @@ class LogicController {
                 }
             }
         } catch {
+            // Clean up temporary file on error
+            try? FileManager.default.removeItem(at: tempFile)
             appState.setError("Failed to execute AppleScript: \(error.localizedDescription)")
         }
     }

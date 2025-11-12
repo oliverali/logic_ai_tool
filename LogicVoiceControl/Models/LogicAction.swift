@@ -27,15 +27,17 @@ enum LogicAction: Equatable {
         case .record:
             return "tell application \"Logic Pro\" to record"
         case .mute(let track):
-            return "tell application \"Logic Pro\" to tell document 1 to set muted of track \(track) to true"
+            // Construct command directly in Swift to avoid AppleScript parsing issues with "track N"
+            // Use single-line format that osascript can execute
+            return "tell application \"Logic Pro\" to set mute of track \(track) of front document to true"
         case .unmute(let track):
-            return "tell application \"Logic Pro\" to tell document 1 to set muted of track \(track) to false"
+            return "tell application \"Logic Pro\" to set mute of track \(track) of front document to false"
         case .solo(let track):
-            return "tell application \"Logic Pro\" to tell document 1 to set soloed of track \(track) to true"
+            return "tell application \"Logic Pro\" to set solo of track \(track) of front document to true"
         case .unsolo(let track):
-            return "tell application \"Logic Pro\" to tell document 1 to set soloed of track \(track) to false"
+            return "tell application \"Logic Pro\" to set solo of track \(track) of front document to false"
         case .setVolume(let track, let level):
-            return "tell application \"Logic Pro\" to tell document 1 to set volume of track \(track) to \(level)"
+            return "tell application \"Logic Pro\" to set volume of track \(track) of front document to \(level)"
         case .undo:
             return "tell application \"Logic Pro\" to undo"
         }
