@@ -83,9 +83,12 @@ class LogicController {
     }
     
     func checkLogicProRunning() -> Bool {
+        // Check for "Logic Pro X" (the actual process name) or "Logic Pro" (for compatibility)
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-        process.arguments = ["-e", "tell application \"System Events\" to (name of processes) contains \"Logic Pro\""]
+        // Check for both "Logic Pro X" and "Logic Pro" to handle different versions
+        let appleScript = "tell application \"System Events\" to (name of processes) contains \"Logic Pro X\" or (name of processes) contains \"Logic Pro\""
+        process.arguments = ["-e", appleScript]
         
         let pipe = Pipe()
         let errorPipe = Pipe()
@@ -96,15 +99,23 @@ class LogicController {
             try process.run()
             process.waitUntilExit()
             
-            if process.terminationStatus == 0 {
+            let status = process.terminationStatus
+            if status == 0 {
                 let data = pipe.fileHandleForReading.readDataToEndOfFile()
                 if let output = String(data: data, encoding: .utf8) {
                     let trimmedOutput = output.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                    print("Logic Pro check result: '\(trimmedOutput)'")
                     return trimmedOutput == "true"
+                }
+            } else {
+                // Read error output for debugging
+                let errorData = errorPipe.fileHandleForReading.readDataToEndOfFile()
+                if let errorOutput = String(data: errorData, encoding: .utf8) {
+                    print("Error checking Logic Pro: \(errorOutput)")
                 }
             }
         } catch {
-            print("Error checking if Logic Pro is running: \(error)")
+            print("Error checking if Logic Pro is running: \(error.localizedDescription)")
         }
         
         return false

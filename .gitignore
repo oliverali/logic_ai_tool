@@ -1,0 +1,27 @@
+# Xcode
+.DS_Store
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+*.xcuserstate
+*.xcuserdatad
+
+# Swift Package Manager
+.build/
+.swiftpm/
+*.swiftpm
+Package.resolved
+
+# Build artifacts
+*.o
+*.a
+*.dylib
+*.framework
+*.app
+
+# Debug files
+*.dSYM
+
+# App-specific
+*.log
+

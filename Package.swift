@@ -7,18 +7,18 @@ let package = Package(
         .macOS(.v13)
     ],
     products: [
-        .library(
+        .executable(
             name: "LogicVoiceControl",
             targets: ["LogicVoiceControl"]
         ),
     ],
     dependencies: [],
     targets: [
-        .target(
+        .executableTarget(
             name: "LogicVoiceControl",
             dependencies: [],
             path: "LogicVoiceControl",
-            sources: ["."],
+            exclude: ["Config.plist", "Info.plist", "LogicVoiceControl.entitlements"],
             resources: [
                 .process("Config.plist"),
                 .process("Resources")
