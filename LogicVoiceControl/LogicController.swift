@@ -23,6 +23,9 @@ class LogicController {
         // Execute AppleScript using osascript
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+        
+        // Handle multi-line scripts by using -e for each line, or use a temporary file
+        // For simplicity, we'll use -e with the full script (works for single and multi-line)
         process.arguments = ["-e", appleScript]
         
         let pipe = Pipe()

@@ -16,6 +16,11 @@ enum SystemStatus: String {
     case error = "Error"
 }
 
+enum InputMode {
+    case voice
+    case typed
+}
+
 class AppState: ObservableObject {
     @Published var isListening: Bool = false
     @Published var currentTranscript: String = ""
@@ -23,6 +28,8 @@ class AppState: ObservableObject {
     @Published var errorMessage: String? = nil
     @Published var lastAction: LogicAction? = nil
     @Published var canUndo: Bool = false
+    @Published var inputMode: InputMode = .voice
+    @Published var typedInput: String = ""
     
     func updateTranscript(_ text: String) {
         DispatchQueue.main.async {

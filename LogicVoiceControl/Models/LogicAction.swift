@@ -27,15 +27,15 @@ enum LogicAction: Equatable {
         case .record:
             return "tell application \"Logic Pro\" to record"
         case .mute(let track):
-            return "tell application \"Logic Pro\" to set muted of track \(track) to true"
+            return "tell application \"Logic Pro\" to tell document 1 to set muted of track \(track) to true"
         case .unmute(let track):
-            return "tell application \"Logic Pro\" to set muted of track \(track) to false"
+            return "tell application \"Logic Pro\" to tell document 1 to set muted of track \(track) to false"
         case .solo(let track):
-            return "tell application \"Logic Pro\" to set soloed of track \(track) to true"
+            return "tell application \"Logic Pro\" to tell document 1 to set soloed of track \(track) to true"
         case .unsolo(let track):
-            return "tell application \"Logic Pro\" to set soloed of track \(track) to false"
+            return "tell application \"Logic Pro\" to tell document 1 to set soloed of track \(track) to false"
         case .setVolume(let track, let level):
-            return "tell application \"Logic Pro\" to set volume of track \(track) to \(level)"
+            return "tell application \"Logic Pro\" to tell document 1 to set volume of track \(track) to \(level)"
         case .undo:
             return "tell application \"Logic Pro\" to undo"
         }
