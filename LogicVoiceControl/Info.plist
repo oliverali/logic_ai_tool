@@ -4,6 +4,8 @@
 <dict>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>This app needs microphone access to capture voice commands for controlling Logic Pro.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>This app needs to send keyboard commands to Logic Pro to control tracks.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleExecutable</key>
