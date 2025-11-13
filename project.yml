@@ -1,0 +1,29 @@
+name: LogicVoiceControl
+options:
+  bundleIdPrefix: com.logicvoicecontrol
+  deploymentTarget:
+    macOS: "13.0"
+  developmentLanguage: en
+  xcodeVersion: "15.0"
+
+targets:
+  LogicVoiceControl:
+    type: application
+    platform: macOS
+    deploymentTarget: "13.0"
+    sources:
+      - path: LogicVoiceControl
+        excludes:
+          - "**/*.plist"
+    resources:
+      - LogicVoiceControl/Config.plist
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.logicvoicecontrol.app
+      INFOPLIST_FILE: LogicVoiceControl/Info.plist
+      CODE_SIGN_ENTITLEMENTS: LogicVoiceControl/LogicVoiceControl.entitlements
+      SWIFT_VERSION: "5.0"
+      MACOSX_DEPLOYMENT_TARGET: "13.0"
+      GENERATE_INFOPLIST_FILE: NO
+      ENABLE_HARDENED_RUNTIME: YES
+      CODE_SIGN_STYLE: Automatic
+

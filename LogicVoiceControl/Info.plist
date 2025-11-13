@@ -6,12 +6,14 @@
 	<string>This app needs microphone access to capture voice commands for controlling Logic Pro.</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>This app needs to send keyboard commands to Logic Pro to control tracks.</string>
+	<key>NSInputMonitoringUsageDescription</key>
+	<string>This app requires input monitoring to send keyboard events to Logic Pro for track control.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
-	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<string>com.logicvoicecontrol.app</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
