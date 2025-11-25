@@ -9,14 +9,16 @@
 import Foundation
 import CoreGraphics
 
-/// Represents a key binding with key code and modifiers
-struct KeyBinding {
+/// Represents a key binding with key code, modifiers, and source tracking
+struct Keybinding {
     let keyCode: CGKeyCode
     let modifiers: CGEventFlags
+    let isDefault: Bool
 
-    init(keyCode: CGKeyCode, modifiers: CGEventFlags = []) {
+    init(keyCode: CGKeyCode, modifiers: CGEventFlags = [], isDefault: Bool = false) {
         self.keyCode = keyCode
         self.modifiers = modifiers
+        self.isDefault = isDefault
     }
 }
 
@@ -24,7 +26,8 @@ struct KeyBinding {
 class LogicKeybindingManager {
     static let shared = LogicKeybindingManager()
 
-    private var commandMap: [String: KeyBinding] = [:]
+    private var commandMap: [String: Keybinding] = [:]
+    private var userPrefsBindings: Set<String> = [] // Track which bindings came from user preferences
     private let preferencesPath = FileManager.default.homeDirectoryForCurrentUser
         .appendingPathComponent("Library/Preferences/com.apple.logic10.plist")
 
@@ -48,21 +51,21 @@ class LogicKeybindingManager {
     ]
 
     // Fallback default key bindings (Logic Pro defaults)
-    private let defaultBindings: [String: KeyBinding] = [
-        "play": KeyBinding(keyCode: 49),                    // Spacebar
-        "record": KeyBinding(keyCode: 15),                  // R
-        "mute": KeyBinding(keyCode: 46),                    // M
-        "solo": KeyBinding(keyCode: 1),                     // S
-        "undo": KeyBinding(keyCode: 6, modifiers: .maskCommand), // Cmd+Z
-        "selectTrack1": KeyBinding(keyCode: 18, modifiers: .maskCommand), // Cmd+1
-        "selectTrack2": KeyBinding(keyCode: 19, modifiers: .maskCommand), // Cmd+2
-        "selectTrack3": KeyBinding(keyCode: 20, modifiers: .maskCommand), // Cmd+3
-        "selectTrack4": KeyBinding(keyCode: 21, modifiers: .maskCommand), // Cmd+4
-        "selectTrack5": KeyBinding(keyCode: 23, modifiers: .maskCommand), // Cmd+5
-        "selectTrack6": KeyBinding(keyCode: 22, modifiers: .maskCommand), // Cmd+6
-        "selectTrack7": KeyBinding(keyCode: 26, modifiers: .maskCommand), // Cmd+7
-        "selectTrack8": KeyBinding(keyCode: 28, modifiers: .maskCommand), // Cmd+8
-        "selectTrack9": KeyBinding(keyCode: 25, modifiers: .maskCommand)  // Cmd+9
+    private let defaultBindings: [String: Keybinding] = [
+        "play": Keybinding(keyCode: 49, isDefault: true),                    // Spacebar
+        "record": Keybinding(keyCode: 15, isDefault: true),                  // R
+        "mute": Keybinding(keyCode: 46, isDefault: true),                    // M
+        "solo": Keybinding(keyCode: 1, isDefault: true),                     // S
+        "undo": Keybinding(keyCode: 6, modifiers: .maskCommand, isDefault: true), // Cmd+Z
+        "selectTrack1": Keybinding(keyCode: 18, modifiers: .maskCommand, isDefault: true), // Cmd+1
+        "selectTrack2": Keybinding(keyCode: 19, modifiers: .maskCommand, isDefault: true), // Cmd+2
+        "selectTrack3": Keybinding(keyCode: 20, modifiers: .maskCommand, isDefault: true), // Cmd+3
+        "selectTrack4": Keybinding(keyCode: 21, modifiers: .maskCommand, isDefault: true), // Cmd+4
+        "selectTrack5": Keybinding(keyCode: 23, modifiers: .maskCommand, isDefault: true), // Cmd+5
+        "selectTrack6": Keybinding(keyCode: 22, modifiers: .maskCommand, isDefault: true), // Cmd+6
+        "selectTrack7": Keybinding(keyCode: 26, modifiers: .maskCommand, isDefault: true), // Cmd+7
+        "selectTrack8": Keybinding(keyCode: 28, modifiers: .maskCommand, isDefault: true), // Cmd+8
+        "selectTrack9": Keybinding(keyCode: 25, modifiers: .maskCommand, isDefault: true)  // Cmd+9
     ]
 
     private init() {
@@ -71,17 +74,26 @@ class LogicKeybindingManager {
 
     /// Loads key bindings from Logic Pro preferences
     func loadKeybindings() {
+        userPrefsBindings.removeAll()
+        commandMap.removeAll()
+        
         guard FileManager.default.fileExists(atPath: preferencesPath.path) else {
             print("Logic Pro preferences not found at: \(preferencesPath.path)")
             print("Using default key bindings")
-            commandMap = defaultBindings
+            // All bindings are defaults
+            for (key, defaultBinding) in defaultBindings {
+                commandMap[key] = defaultBinding
+            }
             return
         }
 
         guard let prefs = NSDictionary(contentsOf: preferencesPath) as? [String: Any] else {
             print("Failed to read Logic Pro preferences")
             print("Using default key bindings")
-            commandMap = defaultBindings
+            // All bindings are defaults
+            for (key, defaultBinding) in defaultBindings {
+                commandMap[key] = defaultBinding
+            }
             return
         }
 
@@ -91,7 +103,6 @@ class LogicKeybindingManager {
         } else {
             print("No KeyCommands found in preferences")
             print("Using default key bindings")
-            commandMap = defaultBindings
         }
 
         // Fill in any missing commands with defaults
@@ -136,8 +147,9 @@ class LogicKeybindingManager {
                 if modifierValue & 8 != 0 { modifiers.insert(.maskControl) }
             }
 
-            let binding = KeyBinding(keyCode: CGKeyCode(keyValue), modifiers: modifiers)
+            let binding = Keybinding(keyCode: CGKeyCode(keyValue), modifiers: modifiers, isDefault: false)
             commandMap[key] = binding
+            userPrefsBindings.insert(key) // Track that this came from user preferences
         }
     }
 
@@ -147,7 +159,8 @@ class LogicKeybindingManager {
         for (key, binding) in commandMap.sorted(by: { $0.key < $1.key }) {
             let modString = modifiersToString(binding.modifiers)
             let modPrefix = modString.isEmpty ? "" : "\(modString)+"
-            print("  \(key): \(modPrefix)keyCode[\(binding.keyCode)]")
+            let source = binding.isDefault ? " (default)" : " (user)"
+            print("  \(key): \(modPrefix)keyCode[\(binding.keyCode)]\(source)")
         }
         print("=====================================\n")
     }
@@ -163,39 +176,62 @@ class LogicKeybindingManager {
     }
 
     // MARK: - Public API
-
-    /// Gets the key binding for a specific command
-    func getBinding(for command: String) -> KeyBinding? {
-        return commandMap[command]
+    
+    /// Checks if a binding is missing from user preferences (using default)
+    func isBindingMissing(for commandId: String) -> Bool {
+        return !userPrefsBindings.contains(commandId)
+    }
+    
+    /// Gets human-readable command name for error messages
+    func getCommandName(for commandId: String) -> String {
+        switch commandId {
+        case "play":
+            return "Play/Stop"
+        case "record":
+            return "Record"
+        case "mute":
+            return "Mute Selected Tracks"
+        case "solo":
+            return "Solo Selected Tracks"
+        case "undo":
+            return "Undo"
+        case _ where commandId.starts(with: "selectTrack"):
+            if let n = Int(commandId.replacingOccurrences(of: "selectTrack", with: "")) {
+                return "Select Track \(n)"
+            }
+            return "Select Track"
+        default:
+            return "Command"
+        }
     }
 
     /// Gets the key binding for play/stop
-    var playBinding: KeyBinding {
-        return commandMap["play"] ?? defaultBindings["play"]!
+    func getPlayBinding() -> Keybinding? {
+        return commandMap["play"] ?? defaultBindings["play"]
     }
 
     /// Gets the key binding for record
-    var recordBinding: KeyBinding {
-        return commandMap["record"] ?? defaultBindings["record"]!
+    func getRecordBinding() -> Keybinding? {
+        return commandMap["record"] ?? defaultBindings["record"]
     }
 
     /// Gets the key binding for mute
-    var muteBinding: KeyBinding {
-        return commandMap["mute"] ?? defaultBindings["mute"]!
+    func getMuteBinding() -> Keybinding? {
+        return commandMap["mute"] ?? defaultBindings["mute"]
     }
 
     /// Gets the key binding for solo
-    var soloBinding: KeyBinding {
-        return commandMap["solo"] ?? defaultBindings["solo"]!
+    func getSoloBinding() -> Keybinding? {
+        return commandMap["solo"] ?? defaultBindings["solo"]
     }
 
     /// Gets the key binding for undo
-    var undoBinding: KeyBinding {
-        return commandMap["undo"] ?? defaultBindings["undo"]!
+    func getUndoBinding() -> Keybinding? {
+        return commandMap["undo"] ?? defaultBindings["undo"]
     }
 
     /// Gets the key binding for selecting a specific track (1-9)
-    func getTrackSelectionBinding(track: Int) -> KeyBinding? {
+    func getTrackSelectionBinding(track: Int) -> Keybinding? {
         guard track >= 1 && track <= 9 else { return nil }
         let key = "selectTrack\(track)"
         return commandMap[key] ?? defaultBindings[key]

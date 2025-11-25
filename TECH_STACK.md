@@ -1,0 +1,1004 @@
+# LogicVoiceControl - Technical Documentation
+
+## Table of Contents
+1. [Overview](#overview)
+2. [Tech Stack](#tech-stack)
+3. [Architecture](#architecture)
+4. [Component Breakdown](#component-breakdown)
+5. [Data Flow](#data-flow)
+6. [Key Technologies & APIs](#key-technologies--apis)
+7. [Configuration](#configuration)
+8. [Permissions & Security](#permissions--security)
+9. [Development Setup](#development-setup)
+10. [Code Patterns & Conventions](#code-patterns--conventions)
+11. [Future Considerations](#future-considerations)
+
+---
+
+## Overview
+
+**LogicVoiceControl** is a macOS application that enables voice and typed command control of Logic Pro X. The app uses real-time speech-to-text via Deepgram's streaming API and translates natural language commands into keyboard events that control Logic Pro.
+
+### Key Features
+- **Voice Control**: Real-time speech recognition using Deepgram streaming API
+- **Typed Commands**: Manual text input for precise command entry
+- **Adaptive Key Bindings**: Automatically reads user's Logic Pro keyboard shortcuts from preferences
+- **HID-Level CGEvent Injection**: Direct HID-level keyboard event injection for reliable DAW control
+- **Command Parsing**: Natural language parsing with regex pattern matching
+- **Undo Support**: Tracks last action for undo functionality
+
+### Supported Commands
+- **Transport**: Play, Stop, Record
+- **Track Control**: Mute/Unmute, Solo/Unsolo (tracks 1-9)
+- **Volume**: Set volume (partially implemented)
+- **Undo**: Undo last action
+
+---
+
+## Tech Stack
+
+### Core Technologies
+- **Language**: Swift 5.9+
+- **UI Framework**: SwiftUI
+- **Platform**: macOS 13.0+ (Ventura and later)
+- **Build System**: Xcode 15.0+ with Xcode project
+
+### Key Frameworks
+- **SwiftUI**: Modern declarative UI framework
+- **AppKit**: macOS application framework (for window management)
+- **AVFoundation**: Audio capture and processing
+- **CoreGraphics**: Low-level graphics and event handling
+- **ApplicationServices**: CGEvent keyboard injection
+- **Combine**: Reactive programming for state management
+- **Foundation**: Core utilities and networking
+
+### External Services
+- **Deepgram Streaming API**: Real-time speech-to-text service
+  - Model: `nova-2`
+  - Format: Linear16 PCM, 16kHz, mono
+  - Protocol: WebSocket (WSS)
+
+### Project Structure
+```
+LogicVoiceControl/
+├── LogicVoiceControlApp.swift    # App entry point & lifecycle
+├── ContentView.swift               # Main UI view
+├── AppState.swift                  # Observable state management
+├── DeepgramManager.swift          # Speech-to-text service
+├── CommandParser.swift             # Natural language parsing
+├── LogicController.swift          # Logic Pro control execution
+├── LogicKeybindingManager.swift   # Key binding management
+├── ConfigLoader.swift              # Configuration loading
+├── Models/
+│   └── LogicAction.swift          # Command action enum
+├── Config.plist                    # Deepgram API key
+├── Info.plist                      # App metadata & permissions
+└── LogicVoiceControl.entitlements  # App capabilities
+```
+
+---
+
+## Architecture
+
+### High-Level Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    LogicVoiceControl App                     │
+├─────────────────────────────────────────────────────────────┤
+│                                                               │
+│  ┌──────────────┐         ┌──────────────┐                  │
+│  │  ContentView │────────▶│   AppState   │                  │
+│  │  (SwiftUI)   │◀────────│ (Observable) │                  │
+│  └──────┬───────┘         └──────┬───────┘                  │
+│         │                        │                           │
+│         │                        │                           │
+│  ┌──────▼──────────┐    ┌───────▼──────────┐               │
+│  │ DeepgramManager │    │ CommandParser    │                │
+│  │                 │    │                  │                │
+│  │ • Audio Capture│    │ • Pattern Match  │                │
+│  │ • WebSocket    │    │ • Regex Parse    │                │
+│  │ • Streaming    │    │ • Action Mapping │                │
+│  └──────┬─────────┘    └───────┬──────────┘               │
+│         │                       │                            │
+│         │                       │                            │
+│         └───────────┬───────────┘                            │
+│                     │                                        │
+│              ┌──────▼──────────┐                            │
+│              │ LogicController │                            │
+│              │                 │                            │
+│              │ • CGEvent      │                            │
+│              │ • Key Bindings │                            │
+│              │ • Activation   │                            │
+│              └─────────────────┘                            │
+│                                                               │
+└───────────────────────────┬─────────────────────────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │  Logic Pro X  │
+                    └───────────────┘
+```
+
+### Design Patterns
+
+1. **Singleton Pattern**: All managers use singleton pattern (`shared` instance)
+   - `DeepgramManager.shared`
+   - `LogicController.shared`
+   - `CommandParser.shared`
+   - `ConfigLoader.shared`
+   - `LogicKeybindingManager.shared`
+
+2. **Observable Pattern**: `AppState` uses `@Published` properties with Combine
+   - State changes automatically update UI
+   - Thread-safe updates via `DispatchQueue.main.async`
+
+3. **Command Pattern**: `LogicAction` enum represents commands
+   - Type-safe command representation
+   - Extensible for new commands
+
+4. **Strategy Pattern**: `CommandParser` uses multiple parsing strategies
+   - Direct mapping for simple commands
+   - Fuzzy matching for variations
+   - Regex pattern matching for complex commands
+
+---
+
+## Component Breakdown
+
+### 1. LogicVoiceControlApp.swift
+**Purpose**: Application entry point and lifecycle management
+
+**Key Responsibilities**:
+- Initialize SwiftUI app
+- Configure window behavior
+- Ensure app can become key window (critical for keyboard input)
+- Handle app activation events
+
+**Key Code**:
+```swift
+@main
+struct LogicVoiceControlApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    // ...
+}
+```
+
+**Important Notes**:
+- Uses `AppDelegate` to force app activation
+- Window must be key for keyboard input to work
+- Sets activation policy to `.regular` (shows in Dock)
+
+---
+
+### 2. ContentView.swift
+**Purpose**: Main user interface
+
+**Key Features**:
+- Dual input modes: Voice and Typed
+- Real-time status indicators
+- Transcript display
+- Control buttons (Listen, Undo, Retry)
+- Error message display
+
+**State Management**:
+- Uses `@StateObject` for `AppState`
+- Uses `@FocusState` for text field focus
+- Uses `@State` for local UI state
+
+**Key Functions**:
+- `toggleListening()`: Start/stop voice capture
+- `processTypedInput()`: Parse and execute typed commands
+- `activateAppAndFocus()`: Ensure window is key and focused
+- `handleModeChange()`: Switch between voice/typed modes
+
+**UI Components**:
+- Status indicator (colored circle)
+- Input mode picker (segmented control)
+- Text field (typed mode)
+- Transcript scroll view
+- Control buttons
+
+---
+
+### 3. AppState.swift
+**Purpose**: Centralized observable state management
+
+**Published Properties**:
+```swift
+@Published var isListening: Bool
+@Published var currentTranscript: String
+@Published var systemStatus: SystemStatus
+@Published var errorMessage: String?
+@Published var lastAction: LogicAction?
+@Published var canUndo: Bool
+@Published var inputMode: InputMode
+```
+
+**State Machine**:
+```
+idle → listening → processing → executing → idle
+  ↓                                    ↓
+error ←───────────────────────────────┘
+```
+
+**Thread Safety**:
+- All state updates use `DispatchQueue.main.async`
+- Ensures UI updates happen on main thread
+
+**Key Methods**:
+- `updateTranscript(_:)`: Update transcript text
+- `setStatus(_:)`: Change system status
+- `setError(_:)`: Set error state and message
+- `setLastAction(_:)`: Track last executed action
+- `clearLastAction()`: Clear undo state
+
+---
+
+### 4. DeepgramManager.swift
+**Purpose**: Real-time speech-to-text via Deepgram streaming API
+
+**Architecture**:
+```
+Audio Input → AVAudioEngine → Format Conversion → WebSocket → Deepgram
+                                                                    ↓
+                                                            Transcript ←
+```
+
+**Key Components**:
+
+#### Audio Capture
+- Uses `AVAudioEngine` for microphone input
+- Captures at native sample rate
+- Converts to Deepgram format: 16kHz, mono, 16-bit PCM
+- Uses `AVAudioConverter` if format conversion needed
+
+#### WebSocket Connection
+- Connects to `wss://api.deepgram.com/v1/listen`
+- Sends audio as binary data
+- Receives JSON transcripts
+- Handles connection lifecycle
+
+#### Message Handling
+- **Interim Results**: Show live transcription
+- **Final Results**: Process for commands
+- **Error Messages**: Display to user
+
+**Key Methods**:
+- `startListening(appState:)`: Begin voice capture
+- `stopListening()`: Stop capture and disconnect
+- `connectToDeepgram(apiKey:)`: Establish WebSocket
+- `startAudioCapture()`: Initialize audio engine
+- `processFinalTranscript(_:)`: Parse final transcript for commands
+
+**Configuration**:
+- Model: `nova-2` (latest Deepgram model)
+- Language: `en` (English)
+- Sample Rate: `16000` Hz
+- Channels: `1` (mono)
+- Encoding: `linear16` (16-bit PCM)
+- Punctuation: `true`
+- Interim Results: `true`
+
+---
+
+### 5. CommandParser.swift
+**Purpose**: Parse natural language into `LogicAction` commands
+
+**Parsing Strategy** (in order):
+
+1. **Direct Mapping**: Exact string match
+   ```swift
+   "play" → .play
+   "stop" → .stop
+   "record" → .record
+   ```
+
+2. **Fuzzy Matching**: Substring match
+   ```swift
+   "please play" → .play (contains "play")
+   ```
+
+3. **Pattern Matching**: Regex patterns
+   ```swift
+   "mute track 1" → .mute(track: 1)
+   "solo track 5" → .solo(track: 5)
+   ```
+
+**Supported Patterns**:
+- `(?:mute|silence)\s+track\s+(\d+)` → Mute track N
+- `unmute\s+track\s+(\d+)` → Unmute track N
+- `solo\s+track\s+(\d+)` → Solo track N
+- `unsolo\s+track\s+(\d+)` → Unsolo track N
+- `set\s+volume\s+(?:of\s+)?track\s+(\d+)\s+to\s+(\d+(?:\.\d+)?)` → Set volume
+
+**Command Aliases**:
+- Play: "play", "start", "begin"
+- Stop: "stop", "pause"
+- Record: "record", "rec"
+
+**Key Methods**:
+- `parseCommand(from:)`: Parse single command
+- `parseCommands(from:)`: Parse multiple commands (sentence splitting)
+
+---
+
+### 6. LogicController.swift
+**Purpose**: Execute commands by injecting HID-level keyboard events into Logic Pro
+
+**Core Architecture**:
+
+#### Activation Flow
+1. Find Logic Pro using exact bundle ID: `"com.apple.logic10"`
+2. Activate using `NSWorkspace.activate()` with `.activateIgnoringOtherApps` only
+3. Wait 300ms for stabilization (critical for Logic Pro to accept HID events)
+4. Verify Logic Pro is frontmost application
+
+#### Key Injection Flow
+1. Get key binding from `LogicKeybindingManager` (with isDefault tracking)
+2. Create `CGEvent` with key code and modifiers using `CGEventSource(stateID: .hidSystemState)`
+3. Post to `.cghidEventTap` (HID-level event tap)
+4. Wait 30ms between key down and key up
+
+**Key Methods**:
+- `execute(_:appState:)`: Main execution entry point
+- `sendHIDKey(_:modifiers:)`: Send single HID-level keystroke
+- `focusLogic()`: Activate Logic Pro with verification
+- `selectTrack(_:appState:)`: Select track using key bindings
+- `executeMute(track:appState:)`: Execute mute command sequence
+- `executeSolo(track:appState:)`: Execute solo command sequence
+- `undo(appState:)`: Undo last action
+- `checkLogicProRunning()`: Verify Logic Pro is running
+- `verifyPermissions()`: Check if Accessibility/Input Monitoring permissions are granted
+
+**Helper Functions**:
+
+**sendHIDKey(_:modifiers:)**:
+- Creates CGEvent with HID system state source
+- Posts to `.cghidEventTap` (HID-level event tap)
+- 30ms delay between key down and key up
+- Logs key code and modifiers for debugging
+
+**focusLogic()**:
+- Finds Logic Pro using exact bundle ID `"com.apple.logic10"`
+- Activates with `.activateIgnoringOtherApps` only
+- Waits 300ms for Logic Pro to become active
+- Verifies Logic Pro is frontmost application
+- Logs activation status and PID
+
+**selectTrack(_:appState:)**:
+- Gets track selection binding from LogicKeybindingManager
+- Checks if binding is missing (shows warning if default)
+- Sends track selection key via HID
+- Waits 200ms for track selection to complete
+- Returns Bool for success/failure
+
+**executeMute(track:appState:)** and **executeSolo(track:appState:)**:
+- Calls `focusLogic()` to activate Logic Pro
+- Calls `selectTrack()` to select the track
+- Gets mute/solo binding from LogicKeybindingManager
+- Checks if binding is missing (shows warning if default)
+- Sends mute/solo key via HID
+
+**Command Execution**:
+
+**Simple Commands** (Play, Stop, Record, Undo):
+```swift
+case .play, .stop:
+    focusLogic()  // Activate with 300ms delay
+    guard let binding = keybindingManager.getPlayBinding() else { return }
+    if keybindingManager.isBindingMissing(for: "play") {
+        // Show warning if using default
+    }
+    sendHIDKey(binding.keyCode, modifiers: binding.modifiers)
+```
+
+**Track Commands** (Mute, Solo):
+```swift
+case .mute(let track):
+    executeMute(track: track, appState: appState)
+    // Which calls:
+    // 1. focusLogic()
+    // 2. selectTrack() - sends track selection key, waits 200ms
+    // 3. sendHIDKey() - sends mute key
+```
+
+**Critical Implementation Details**:
+- Uses `CGEventSource(stateID: .hidSystemState)` for DAW compatibility
+- Posts to `.cghidEventTap` (HID-level event tap, required for Logic Pro)
+- **Timing delays**:
+  - 300ms delay after app activation (critical for Logic Pro)
+  - 200ms delay after track selection
+  - 30ms delay between key down and key up
+- Uses exact bundle ID `"com.apple.logic10"` (not partial match)
+- Only uses `.activateIgnoringOtherApps` (no `.activateAllWindows`)
+- Verifies Logic Pro is frontmost after activation
+- Checks for missing key bindings and shows warnings
+- Enhanced logging for debugging
+
+---
+
+### 7. LogicKeybindingManager.swift
+**Purpose**: Dynamically load and manage Logic Pro keyboard shortcuts with source tracking
+
+**Key Features**:
+- Reads from `~/Library/Preferences/com.apple.logic10.plist`
+- Parses `KeyCommands` dictionary
+- Tracks binding source (user preferences vs defaults)
+- Falls back to defaults if preferences unavailable
+- Supports custom user key bindings
+- Provides human-readable command names for error messages
+
+**Keybinding Struct**:
+```swift
+struct Keybinding {
+    let keyCode: CGKeyCode
+    let modifiers: CGEventFlags
+    let isDefault: Bool  // Tracks if binding came from user prefs or default
+}
+```
+
+**Preference File Structure**:
+```xml
+<dict>
+    <key>KeyCommands</key>
+    <dict>
+        <key>920</key>  <!-- Command ID -->
+        <dict>
+            <key>Key</key>
+            <integer>49</integer>  <!-- Key code (spacebar) -->
+            <key>Modifier</key>
+            <integer>0</integer>  <!-- Modifier flags -->
+        </dict>
+    </dict>
+</dict>
+```
+
+**Command ID Mapping**:
+- `920`: Play/Stop
+- `7`: Record
+- `934`: Mute Selected Tracks
+- `902`: Solo Selected Tracks
+- `960`: Undo
+- `1001-1009`: Select Track 1-9
+
+**Modifier Encoding**:
+- `1`: Command (⌘)
+- `2`: Shift (⇧)
+- `4`: Option (⌥)
+- `8`: Control (⌃)
+- Combinations are additive (e.g., `5` = Command + Option)
+
+**Key Methods**:
+- `loadKeybindings()`: Load from preferences, track source
+- `parseKeyCommands(_:)`: Parse KeyCommands dictionary, mark as user bindings
+- `isBindingMissing(for:)`: Check if binding came from user prefs or default
+- `getCommandName(for:)`: Get human-readable command name for error messages
+- `getPlayBinding() -> Keybinding?`: Get play/stop binding
+- `getRecordBinding() -> Keybinding?`: Get record binding
+- `getMuteBinding() -> Keybinding?`: Get mute binding
+- `getSoloBinding() -> Keybinding?`: Get solo binding
+- `getUndoBinding() -> Keybinding?`: Get undo binding
+- `getTrackSelectionBinding(track:) -> Keybinding?`: Get track selection binding
+- `reload()`: Reload from preferences
+
+**Binding Source Tracking**:
+- `userPrefsBindings: Set<String>`: Tracks which commands were found in user preferences
+- Bindings from user prefs: `isDefault: false`
+- Bindings from defaults: `isDefault: true`
+- `isBindingMissing(for:)` returns `true` if command not in `userPrefsBindings`
+
+**Fallback Defaults**:
+If preferences unavailable, uses Logic Pro defaults:
+- Play: Spacebar (49)
+- Record: R (15)
+- Mute: M (46)
+- Solo: S (1)
+- Undo: Cmd+Z (6 + Command)
+- Track Selection: Cmd+1-9
+
+**Error Handling**:
+- When `isBindingMissing(for:)` returns `true`, shows warning:
+  - "Your [command name] shortcut is not mapped in Logic Pro. Voice control requires this command to have a keybinding."
+- Uses `getCommandName(for:)` to provide human-readable names:
+  - "play" → "Play/Stop"
+  - "mute" → "Mute Selected Tracks"
+  - "selectTrack1" → "Select Track 1"
+
+---
+
+### 8. LogicAction.swift
+**Purpose**: Type-safe representation of Logic Pro commands
+
+**Enum Cases**:
+```swift
+enum LogicAction: Equatable {
+    case play
+    case stop
+    case record
+    case mute(track: Int)
+    case unmute(track: Int)
+    case solo(track: Int)
+    case unsolo(track: Int)
+    case setVolume(track: Int, level: Float)
+    case undo
+}
+```
+
+**Properties**:
+- `description`: Human-readable string representation
+
+**Usage**:
+- Created by `CommandParser`
+- Executed by `LogicController`
+- Tracked in `AppState` for undo
+
+---
+
+### 9. ConfigLoader.swift
+**Purpose**: Load configuration from `Config.plist`
+
+**Configuration**:
+- `DeepgramAPIKey`: API key for Deepgram service
+
+**Loading Strategy**:
+1. Try `Bundle.main` (app bundle)
+2. Try source directory (development)
+3. Try executable directory (SwiftPM builds)
+4. Try Resources subdirectory
+
+**Key Methods**:
+- `getDeepgramAPIKey()`: Get API key
+- `validateConfig()`: Validate configuration exists
+
+---
+
+## Data Flow
+
+### Voice Command Flow
+
+```
+1. User speaks → Microphone
+2. AVAudioEngine captures audio
+3. Audio converted to 16kHz mono PCM
+4. Audio sent via WebSocket to Deepgram
+5. Deepgram returns transcript (interim/final)
+6. Transcript displayed in UI
+7. Final transcript → CommandParser
+8. CommandParser → LogicAction
+9. LogicAction → LogicController.execute()
+10. LogicController:
+    a. Verifies Logic Pro is running
+    b. Verifies permissions (Accessibility/Input Monitoring)
+    c. Activates Logic Pro (focusLogic) with exact bundle ID "com.apple.logic10"
+    d. Waits 300ms for Logic Pro to become active
+    e. Verifies Logic Pro is frontmost
+    f. Gets key binding from LogicKeybindingManager (checks if default)
+    g. Shows warning if binding is missing from user preferences
+    h. Sends HID-level CGEvent keyboard event via .cghidEventTap
+    i. Waits 30ms between key down/up
+11. Logic Pro receives HID keyboard event
+12. Action executed in Logic Pro
+13. AppState updated (status, lastAction)
+14. UI reflects new state
+```
+
+### Typed Command Flow
+
+```
+1. User types command → TextField
+2. User presses Enter or clicks Send
+3. processTypedInput() called
+4. Text → CommandParser.parseCommand()
+5. CommandParser → LogicAction
+6. LogicAction → LogicController.execute()
+7. (Same as voice flow steps 10-14)
+```
+
+### Undo Flow
+
+```
+1. User clicks Undo button
+2. LogicController.undo() called
+3. Checks lastSuccessfulAction exists
+4. Executes .undo action
+5. Clears lastSuccessfulAction
+6. AppState.canUndo = false
+```
+
+---
+
+## Key Technologies & APIs
+
+### CGEvent (CoreGraphics)
+**Purpose**: Low-level HID keyboard event injection
+
+**Key Concepts**:
+- `CGKeyCode`: Virtual key code (e.g., 49 = spacebar)
+- `CGEventFlags`: Modifier keys (Command, Shift, Option, Control)
+- `CGEventSource`: Event source (`.hidSystemState` for DAW compatibility)
+- `CGEventTap`: Event delivery mechanism (`.cghidEventTap` for HID-level injection)
+
+**Why `.cghidEventTap`?**
+- HID-level event injection for maximum compatibility with DAWs
+- Direct hardware-level event posting
+- Required for Logic Pro to reliably receive keyboard events
+- More reliable than session-level event taps for DAW applications
+
+**Event Posting Flow**:
+1. Create `CGEventSource` with `stateID: .hidSystemState`
+2. Create key down event with `keyboardEventSource:src, virtualKey:keyCode, keyDown:true`
+3. Create key up event with `keyboardEventSource:src, virtualKey:keyCode, keyDown:false`
+4. Apply modifiers to both events if needed
+5. Post key down to `.cghidEventTap`
+6. Wait 30ms
+7. Post key up to `.cghidEventTap`
+
+**Key Code Reference**:
+- Spacebar: 49
+- R: 15
+- M: 46
+- S: 1
+- Z: 6
+- 1-9: 18, 19, 20, 21, 23, 22, 26, 28, 25
+
+### NSWorkspace
+**Purpose**: Application management
+
+**Key Methods**:
+- `runningApplications`: Get all running apps
+- `frontmostApplication`: Get currently frontmost app
+- `activate(options:)`: Activate application
+  - `.activateIgnoringOtherApps`: Force activation (used for Logic Pro)
+  - Note: `.activateAllWindows` is NOT used (causes issues with Logic Pro)
+
+**Logic Pro Activation**:
+- Uses exact bundle ID: `"com.apple.logic10"` (not partial match)
+- Only uses `.activateIgnoringOtherApps` option
+- Verifies frontmost app after activation
+- 300ms delay required for Logic Pro to accept HID events
+
+### AVAudioEngine
+**Purpose**: Audio capture and processing
+
+**Key Components**:
+- `AVAudioEngine`: Audio processing engine
+- `AVAudioNode`: Audio processing nodes
+- `AVAudioFormat`: Audio format specification
+- `AVAudioConverter`: Format conversion
+
+**Audio Format**:
+- Input: Native microphone format (varies)
+- Output: 16kHz, mono, 16-bit PCM (Deepgram requirement)
+
+### URLSessionWebSocketTask
+**Purpose**: WebSocket communication with Deepgram
+
+**Key Methods**:
+- `webSocketTask(with:)`: Create WebSocket task
+- `send(_:)`: Send message (string or data)
+- `receive(completionHandler:)`: Receive message
+- `cancel(with:reason:)`: Close connection
+
+**Message Types**:
+- `.string(String)`: Text messages (JSON)
+- `.data(Data)`: Binary messages (audio)
+
+### SwiftUI
+**Purpose**: Modern declarative UI
+
+**Key Features Used**:
+- `@StateObject`: Observable object ownership
+- `@Published`: Reactive property publishing
+- `@State`: Local component state
+- `@FocusState`: Text field focus management
+- `ObservableObject`: Combine integration
+
+---
+
+## Configuration
+
+### Config.plist
+**Location**: `LogicVoiceControl/Config.plist`
+
+**Structure**:
+```xml
+<dict>
+    <key>DeepgramAPIKey</key>
+    <string>YOUR_API_KEY_HERE</string>
+</dict>
+```
+
+**Setup**:
+1. Get API key from [Deepgram](https://www.deepgram.com/)
+2. Replace `YOUR_API_KEY_HERE` with actual key
+3. Ensure file is included in app bundle
+
+### Info.plist
+**Purpose**: App metadata and permission descriptions
+
+**Key Entries**:
+- `NSMicrophoneUsageDescription`: Microphone permission
+- `NSAppleEventsUsageDescription`: Apple Events permission
+- `NSInputMonitoringUsageDescription`: Input monitoring permission
+- `CFBundleIdentifier`: `com.logicvoicecontrol.app`
+
+### LogicVoiceControl.entitlements
+**Purpose**: App capabilities
+
+**Key Entries**:
+- `com.apple.security.device.microphone`: Microphone access
+- `com.apple.security.app-sandbox`: `false` (required for CGEvent)
+
+**Important**: App is NOT sandboxed. This is required for:
+- CGEvent keyboard injection
+- Reading Logic Pro preferences
+- Input monitoring
+
+---
+
+## Permissions & Security
+
+### Required Permissions
+
+1. **Microphone** (`NSMicrophoneUsageDescription`)
+   - Purpose: Capture voice input
+   - Requested: Automatically on first use
+   - Location: System Settings → Privacy & Security → Microphone
+
+2. **Accessibility** (No explicit description, but required)
+   - Purpose: Send keyboard events to Logic Pro
+   - Location: System Settings → Privacy & Security → Accessibility
+   - **Critical**: Must be enabled for CGEvent to work
+
+3. **Input Monitoring** (`NSInputMonitoringUsageDescription`)
+   - Purpose: Monitor keyboard input (required for CGEvent)
+   - Location: System Settings → Privacy & Security → Input Monitoring
+   - **Critical**: Must be enabled for CGEvent to work
+
+### Permission Flow
+
+1. App requests microphone on first use
+2. User must manually enable Accessibility and Input Monitoring
+3. App checks permissions on startup
+4. If missing, shows error message
+
+### Security Considerations
+
+- **Not Sandboxed**: Required for CGEvent functionality
+- **API Key Storage**: Stored in `Config.plist` (should be in `.gitignore`)
+- **No Network Security**: Uses standard HTTPS/WSS
+- **Local Only**: No data sent outside Deepgram API
+
+---
+
+## Development Setup
+
+### Prerequisites
+- macOS 13.0+ (Ventura)
+- Xcode 15.0+
+- Logic Pro X installed (for testing)
+- Deepgram API key
+
+### Build Steps
+
+1. **Clone Repository**
+   ```bash
+   git clone <repository-url>
+   cd logic_ai_tool
+   ```
+
+2. **Configure API Key**
+   - Open `LogicVoiceControl/Config.plist`
+   - Replace `YOUR_DEEPGRAM_API_KEY_HERE` with actual key
+
+3. **Open in Xcode**
+   ```bash
+   open LogicVoiceControl.xcodeproj
+   ```
+
+4. **Build and Run**
+   - Select "LogicVoiceControl" scheme
+   - Select "My Mac" as destination
+   - Press `Cmd+R` to build and run
+
+5. **Grant Permissions**
+   - System Settings → Privacy & Security → Accessibility → Enable LogicVoiceControl
+   - System Settings → Privacy & Security → Input Monitoring → Enable LogicVoiceControl
+   - Restart app after granting permissions
+
+### Project Structure
+
+```
+logic_ai_tool/
+├── LogicVoiceControl.xcodeproj/    # Xcode project
+├── LogicVoiceControl/               # Source code
+│   ├── LogicVoiceControlApp.swift
+│   ├── ContentView.swift
+│   ├── AppState.swift
+│   ├── DeepgramManager.swift
+│   ├── CommandParser.swift
+│   ├── LogicController.swift
+│   ├── LogicKeybindingManager.swift
+│   ├── ConfigLoader.swift
+│   ├── Models/
+│   │   └── LogicAction.swift
+│   ├── Config.plist
+│   ├── Info.plist
+│   └── LogicVoiceControl.entitlements
+├── BUILD_INSTRUCTIONS.md
+├── RUN_INSTRUCTIONS.md
+└── README.md
+```
+
+---
+
+## Code Patterns & Conventions
+
+### Naming Conventions
+- **Classes**: PascalCase (e.g., `LogicController`)
+- **Methods**: camelCase (e.g., `execute(_:appState:)`)
+- **Properties**: camelCase (e.g., `isListening`)
+- **Constants**: camelCase (e.g., `commandMappings`)
+- **Enums**: PascalCase (e.g., `SystemStatus`)
+
+### Error Handling
+- Errors set via `AppState.setError(_:)`
+- UI displays error messages
+- No exceptions thrown (Swift error handling)
+
+### Threading
+- UI updates: `DispatchQueue.main.async`
+- Audio processing: Background threads
+- WebSocket: URLSession delegate queue
+
+### State Management
+- Centralized: `AppState` (ObservableObject)
+- Local: `@State` in SwiftUI views
+- Reactive: Combine `@Published` properties
+
+### Singleton Pattern
+```swift
+class Manager {
+    static let shared = Manager()
+    private init() {}
+}
+```
+
+### Dependency Injection
+- Managers accessed via singletons
+- `AppState` passed to methods that need it
+- No constructor injection
+
+---
+
+## Future Considerations
+
+### Potential Enhancements
+
+1. **More Commands**
+   - Loop toggle
+   - Metronome toggle
+   - Zoom controls
+   - Track selection by name
+
+2. **Improved Parsing**
+   - Natural language understanding
+   - Context awareness
+   - Multi-step commands
+
+3. **UI Improvements**
+   - Command history
+   - Customizable shortcuts
+   - Visual feedback for actions
+
+4. **Reliability**
+   - Retry logic for failed commands
+   - Connection recovery for WebSocket
+   - Better error messages
+
+5. **Performance**
+   - Audio buffering optimization
+   - Reduced latency
+   - Background processing
+
+### Technical Debt
+- Volume control not fully implemented
+- No command history
+- Limited error recovery
+- Hard-coded command IDs in LogicKeybindingManager
+
+### Known Limitations
+- Requires Logic Pro to be running
+- Requires manual permission setup (Accessibility and Input Monitoring)
+- No support for Logic Pro Remote
+- Limited to tracks 1-9
+- No support for custom track names
+- Volume control not fully implemented (requires UI scripting)
+
+### Recent Improvements (2024)
+- **HID-Level Event Injection**: Switched from `.cgAnnotatedSessionEventTap` to `.cghidEventTap` for better DAW compatibility
+- **Exact Bundle ID Matching**: Uses exact bundle ID `"com.apple.logic10"` instead of partial matching
+- **Enhanced Activation**: 300ms activation delay with frontmost verification
+- **Binding Source Tracking**: Tracks whether key bindings come from user preferences or defaults
+- **Missing Binding Warnings**: Shows helpful warnings when user key bindings are missing
+- **Enhanced Logging**: Comprehensive logging for debugging HID event delivery
+- **Permission Verification**: Checks if Accessibility/Input Monitoring permissions are granted
+
+---
+
+## Troubleshooting
+
+### Common Issues
+
+**"Logic Pro is not running"**
+- Ensure Logic Pro X is launched before using app
+- Check `checkLogicProRunning()` implementation
+- Verify bundle ID is exactly `"com.apple.logic10"`
+
+**"Permission denied" errors**
+- Verify Accessibility permission enabled in System Settings
+- Verify Input Monitoring permission enabled in System Settings
+- Restart app after granting permissions (required for permissions to take effect)
+- Check console logs for permission warnings
+
+**"Deepgram API key not configured"**
+- Check `Config.plist` exists
+- Verify API key is set (not placeholder)
+- Ensure file is included in app bundle
+
+**Commands not executing / HID events not working**
+- **Check permissions first**: System Settings → Privacy & Security → Accessibility and Input Monitoring
+- Check console logs for:
+  - "Activating Logic Pro (PID: ...)"
+  - "SUCCESS: Logic Pro is now frontmost application" (or warning if not)
+  - "Sending HID key: ..." messages
+  - "HID key event sent successfully"
+- Verify Logic Pro is actually frontmost when key is sent
+- Check if key bindings are loaded correctly (see console output)
+- Verify key bindings match your Logic Pro settings
+- Try increasing activation delay if Logic Pro is slow to activate
+
+**Audio not capturing**
+- Verify microphone permission
+- Check system audio settings
+- Ensure no other app is using microphone
+
+**Key bindings not working**
+- Check console for "Using default keybind for: ..." messages
+- Verify your Logic Pro key bindings in Logic Pro preferences
+- Check if warnings appear about missing key bindings
+- Ensure Logic Pro preferences file exists at `~/Library/Preferences/com.apple.logic10.plist`
+
+### Debugging HID Events
+
+**Console Logging**:
+The app logs detailed information about HID event delivery:
+- Activation status and PID
+- Frontmost app verification
+- Key codes and modifiers being sent
+- Binding source (user vs default)
+- Permission warnings
+
+**Key Indicators**:
+- ✅ "SUCCESS: Logic Pro is now frontmost application" - Activation working
+- ⚠️ "WARNING: Logic Pro may not be frontmost" - Activation may have failed
+- ⚠️ "WARNING: Permissions may be missing" - Check System Settings
+- ✅ "HID key event sent successfully" - Event posted correctly
+
+---
+
+## Additional Resources
+
+- [Deepgram API Documentation](https://developers.deepgram.com/)
+- [Logic Pro Global Commands](https://support.apple.com/guide/logicpro/global-commands-lgcp02bf31b6/mac)
+- [CGEvent Documentation](https://developer.apple.com/documentation/coregraphics/cgevent)
+- [SwiftUI Documentation](https://developer.apple.com/documentation/swiftui/)
+- [AVFoundation Documentation](https://developer.apple.com/av-foundation/)
+
+---
+
+**Last Updated**: 2024
+**Version**: 1.0
+**Maintainer**: Development Team
+
