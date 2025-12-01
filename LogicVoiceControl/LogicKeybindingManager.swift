@@ -156,12 +156,36 @@ class LogicKeybindingManager {
     /// Prints loaded key bindings for debugging
     private func printLoadedBindings() {
         print("\n=== Logic Pro Key Bindings Loaded ===")
-        for (key, binding) in commandMap.sorted(by: { $0.key < $1.key }) {
-            let modString = modifiersToString(binding.modifiers)
-            let modPrefix = modString.isEmpty ? "" : "\(modString)+"
-            let source = binding.isDefault ? " (default)" : " (user)"
-            print("  \(key): \(modPrefix)keyCode[\(binding.keyCode)]\(source)")
+        print("Source: \(FileManager.default.fileExists(atPath: preferencesPath.path) ? preferencesPath.path : "Using defaults")")
+        print("")
+        
+        // Group by command type for better readability
+        let trackSelectionKeys = commandMap.keys.filter { $0.starts(with: "selectTrack") }.sorted()
+        let actionKeys = commandMap.keys.filter { !$0.starts(with: "selectTrack") }.sorted()
+        
+        print("--- Track Selection Bindings ---")
+        for key in trackSelectionKeys {
+            if let binding = commandMap[key] {
+                let modString = modifiersToString(binding.modifiers)
+                let modPrefix = modString.isEmpty ? "" : "\(modString)+"
+                let source = binding.isDefault ? " (default)" : " (user)"
+                let commandName = getCommandName(for: key)
+                print("  \(key) [\(commandName)]: \(modPrefix)keyCode[\(binding.keyCode)]\(source)")
+            }
         }
+        
+        print("")
+        print("--- Action Bindings ---")
+        for key in actionKeys {
+            if let binding = commandMap[key] {
+                let modString = modifiersToString(binding.modifiers)
+                let modPrefix = modString.isEmpty ? "" : "\(modString)+"
+                let source = binding.isDefault ? " (default)" : " (user)"
+                let commandName = getCommandName(for: key)
+                print("  \(key) [\(commandName)]: \(modPrefix)keyCode[\(binding.keyCode)]\(source)")
+            }
+        }
+        
         print("=====================================\n")
     }
 

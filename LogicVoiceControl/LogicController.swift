@@ -32,6 +32,43 @@ class LogicController {
 
     // MARK: - Core HID Event Functions
 
+    /// Explicitly releases all modifier keys (Command, Shift, Option, Control)
+    /// This prevents modifiers from "sticking" and affecting subsequent key presses
+    private func releaseAllModifiers() {
+        let src = CGEventSource(stateID: .hidSystemState)
+        
+        // Release Command key (keyCode 55)
+        if let cmdUp = CGEvent(keyboardEventSource: src, virtualKey: 55, keyDown: false) {
+            cmdUp.post(tap: .cghidEventTap)
+        }
+        
+        // Release Shift key (keyCode 56 for left, 60 for right - release both)
+        if let shiftUp = CGEvent(keyboardEventSource: src, virtualKey: 56, keyDown: false) {
+            shiftUp.post(tap: .cghidEventTap)
+        }
+        if let shiftUp = CGEvent(keyboardEventSource: src, virtualKey: 60, keyDown: false) {
+            shiftUp.post(tap: .cghidEventTap)
+        }
+        
+        // Release Option key (keyCode 58 for left, 61 for right - release both)
+        if let optionUp = CGEvent(keyboardEventSource: src, virtualKey: 58, keyDown: false) {
+            optionUp.post(tap: .cghidEventTap)
+        }
+        if let optionUp = CGEvent(keyboardEventSource: src, virtualKey: 61, keyDown: false) {
+            optionUp.post(tap: .cghidEventTap)
+        }
+        
+        // Release Control key (keyCode 59 for left, 62 for right - release both)
+        if let ctrlUp = CGEvent(keyboardEventSource: src, virtualKey: 59, keyDown: false) {
+            ctrlUp.post(tap: .cghidEventTap)
+        }
+        if let ctrlUp = CGEvent(keyboardEventSource: src, virtualKey: 62, keyDown: false) {
+            ctrlUp.post(tap: .cghidEventTap)
+        }
+        
+        print("Released all modifier keys")
+    }
+
     /// Sends a HID-level keyboard event with optional modifiers
     private func sendHIDKey(_ keyCode: CGKeyCode, modifiers: CGEventFlags = []) {
         let src = CGEventSource(stateID: .hidSystemState)
@@ -56,6 +93,11 @@ class LogicController {
         
         // Post key up event
         keyUp.post(tap: .cghidEventTap)
+        
+        // If modifiers were used, explicitly release them to prevent "sticking"
+        if !modifiers.isEmpty {
+            releaseAllModifiers()
+        }
         
         print("HID key event sent successfully (keyCode: \(keyCode))")
     }
@@ -96,15 +138,42 @@ class LogicController {
             print("Using default keybind for: selectTrack\(n)")
         }
 
-        print("Track selection:", n)
+        let modString = modifiersToString(trackBinding.modifiers)
+        let modPrefix = modString.isEmpty ? "" : "\(modString)+"
+        print("Track selection: \(n) - Using keybinding: \(modPrefix)keyCode[\(trackBinding.keyCode)]")
+        
+        // Hard-reset modifiers before track selection
+        releaseAllModifiers()
+        
         sendHIDKey(trackBinding.keyCode, modifiers: trackBinding.modifiers)
-        usleep(200_000) // 200ms delay before applying mute/solo
+        
+        // Hard-reset modifiers after track selection
+        releaseAllModifiers()
+        
+        // Wait 300ms for Logic to process track selection, then additional 80ms after modifier release
+        usleep(300_000) // 300ms delay for Logic to update selected track
+        usleep(80_000)  // 80ms delay after modifier release
+        
         return true
+    }
+    
+    /// Converts modifier flags to readable string for logging
+    private func modifiersToString(_ modifiers: CGEventFlags) -> String {
+        var parts: [String] = []
+        if modifiers.contains(.maskCommand) { parts.append("Cmd") }
+        if modifiers.contains(.maskShift) { parts.append("Shift") }
+        if modifiers.contains(.maskAlternate) { parts.append("Option") }
+        if modifiers.contains(.maskControl) { parts.append("Ctrl") }
+        return parts.joined(separator: "+")
     }
 
     /// Executes mute command for a track
     private func executeMute(track: Int, appState: AppState) {
         focusLogic()
+        
+        // Hard-reset modifiers before starting
+        releaseAllModifiers()
+        
         guard selectTrack(track, appState: appState) else { return }
 
         guard let muteBinding = keybindingManager.getMuteBinding() else {
@@ -116,13 +185,30 @@ class LogicController {
         if keybindingManager.isBindingMissing(for: "mute") {
             print("Using default keybind for: mute")
         }
-
+        
+        // Log the actual keybindings being used
+        let muteModString = modifiersToString(muteBinding.modifiers)
+        let muteModPrefix = muteModString.isEmpty ? "" : "\(muteModString)+"
+        print("Mute keybinding: \(muteModPrefix)keyCode[\(muteBinding.keyCode)]")
+        print("Modifiers active before mute key: checking...")
+        
+        // Hard-reset modifiers before sending mute key
+        releaseAllModifiers()
+        usleep(50_000) // 50ms delay after modifier release before mute key
+        
         sendHIDKey(muteBinding.keyCode, modifiers: muteBinding.modifiers)
+        
+        // Hard-reset modifiers after mute key
+        releaseAllModifiers()
     }
 
     /// Executes solo command for a track
     private func executeSolo(track: Int, appState: AppState) {
         focusLogic()
+        
+        // Hard-reset modifiers before starting
+        releaseAllModifiers()
+        
         guard selectTrack(track, appState: appState) else { return }
 
         guard let soloBinding = keybindingManager.getSoloBinding() else {
@@ -134,8 +220,20 @@ class LogicController {
         if keybindingManager.isBindingMissing(for: "solo") {
             print("Using default keybind for: solo")
         }
-
+        
+        // Log the actual keybindings being used
+        let soloModString = modifiersToString(soloBinding.modifiers)
+        let soloModPrefix = soloModString.isEmpty ? "" : "\(soloModString)+"
+        print("Solo keybinding: \(soloModPrefix)keyCode[\(soloBinding.keyCode)]")
+        
+        // Hard-reset modifiers before sending solo key
+        releaseAllModifiers()
+        usleep(50_000) // 50ms delay after modifier release before solo key
+        
         sendHIDKey(soloBinding.keyCode, modifiers: soloBinding.modifiers)
+        
+        // Hard-reset modifiers after solo key
+        releaseAllModifiers()
     }
 
     // MARK: - Action Execution
