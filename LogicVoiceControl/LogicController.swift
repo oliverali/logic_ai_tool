@@ -69,8 +69,39 @@ class LogicController {
         print("Released all modifier keys")
     }
 
+    /// Verifies that Logic Pro window is key (can receive HID events)
+    private func verifyLogicProIsKey() -> Bool {
+        guard let frontmost = NSWorkspace.shared.frontmostApplication,
+              frontmost.bundleIdentifier == "com.apple.logic10" else {
+            print("WARNING: Logic Pro is not frontmost application")
+            return false
+        }
+        
+        // Additional verification: Check if Logic Pro is in running applications
+        let logicApps = NSWorkspace.shared.runningApplications.filter { $0.bundleIdentifier == "com.apple.logic10" }
+        if logicApps.isEmpty {
+            print("WARNING: Logic Pro not found in running applications")
+            return false
+        }
+        
+        print("SUCCESS: Logic Pro window is key and ready for HID events")
+        return true
+    }
+
     /// Sends a HID-level keyboard event with optional modifiers
+    /// Enforces modifier safety and window verification before EVERY HID event
     private func sendHIDKey(_ keyCode: CGKeyCode, modifiers: CGEventFlags = []) {
+        // CRITICAL: Verify window is key before EVERY HID event
+        guard verifyLogicProIsKey() else {
+            print("ERROR: Logic Pro window is not key, cannot send HID key")
+            return
+        }
+        
+        // Modifier safety sequence:
+        // 1. Release all modifiers BEFORE sending key
+        releaseAllModifiers()
+        usleep(20_000) // 20-30ms delay after modifier release
+        
         let src = CGEventSource(stateID: .hidSystemState)
 
         guard let keyDown = CGEvent(keyboardEventSource: src, virtualKey: keyCode, keyDown: true),
@@ -94,10 +125,11 @@ class LogicController {
         // Post key up event
         keyUp.post(tap: .cghidEventTap)
         
-        // If modifiers were used, explicitly release them to prevent "sticking"
+        // 2. Release all modifiers AFTER sending key
         if !modifiers.isEmpty {
             releaseAllModifiers()
         }
+        usleep(20_000) // 20-30ms delay after modifier release
         
         print("HID key event sent successfully (keyCode: \(keyCode))")
     }
@@ -117,43 +149,116 @@ class LogicController {
         // Wait for activation to complete
         usleep(300_000) // 300ms warm-up required for Logic to accept HID events
         
-        // Verify Logic Pro is frontmost
-        let frontmostApp = NSWorkspace.shared.frontmostApplication
-        if let frontmost = frontmostApp, frontmost.bundleIdentifier == "com.apple.logic10" {
-            print("SUCCESS: Logic Pro is now frontmost application")
+        // Verify Logic Pro is frontmost and key
+        if verifyLogicProIsKey() {
+            print("SUCCESS: Logic Pro is now frontmost and key application")
         } else {
-            print("WARNING: Logic Pro may not be frontmost. Frontmost app:", frontmostApp?.bundleIdentifier ?? "unknown")
+            print("WARNING: Logic Pro may not be key. Retrying activation...")
+            // Retry activation once
+            logic.activate(options: [.activateIgnoringOtherApps])
+            usleep(150_000) // 100-150ms delay for retry
+            if !verifyLogicProIsKey() {
+                print("ERROR: Logic Pro window is not key after retry")
+            }
         }
     }
-
-    /// Selects a track using key bindings
-    private func selectTrack(_ n: Int, appState: AppState) -> Bool {
-        guard let trackBinding = keybindingManager.getTrackSelectionBinding(track: n) else {
-            let commandName = keybindingManager.getCommandName(for: "selectTrack\(n)")
-            appState.setError("Your \(commandName) shortcut is not mapped in Logic Pro. Voice control requires this command to have a keybinding.")
+    
+    /// Pre-flight modifier flush with window verification
+    /// Ensures clean HID state before starting any track-related action
+    private func preFlightModifierFlush() -> Bool {
+        releaseAllModifiers()
+        usleep(80_000) // 50-80ms delay
+        
+        guard verifyLogicProIsKey() else {
+            print("ERROR: Logic Pro window is not key after pre-flight flush")
             return false
         }
+        
+        return true
+    }
 
-        if keybindingManager.isBindingMissing(for: "selectTrack\(n)") {
-            print("Using default keybind for: selectTrack\(n)")
+    /// Selects a track using relative navigation (Previous/Next Track commands)
+    /// Normalizes to Track 1, then navigates to target track
+    private func selectTrackRelative(_ targetTrack: Int, appState: AppState) -> Bool {
+        guard targetTrack >= 1 else {
+            appState.setError("Invalid track number: \(targetTrack). Track must be 1 or higher.")
+            return false
         }
-
-        let modString = modifiersToString(trackBinding.modifiers)
-        let modPrefix = modString.isEmpty ? "" : "\(modString)+"
-        print("Track selection: \(n) - Using keybinding: \(modPrefix)keyCode[\(trackBinding.keyCode)]")
         
-        // Hard-reset modifiers before track selection
+        // Get Previous/Next Track bindings (user-defined only, no defaults)
+        guard let previousBinding = keybindingManager.getPreviousTrackBinding() else {
+            appState.setError("'Select Previous Track' command is not bound in Logic Pro. Please bind this command in Logic Pro > Key Commands. This command is required for track navigation.")
+            return false
+        }
+        
+        guard let nextBinding = keybindingManager.getNextTrackBinding() else {
+            appState.setError("'Select Next Track' command is not bound in Logic Pro. Please bind this command in Logic Pro > Key Commands. This command is required for track navigation.")
+            return false
+        }
+        
+        print("Starting relative track navigation to track \(targetTrack)")
+        
+        // Pre-flight modifier flush
+        guard preFlightModifierFlush() else {
+            appState.setError("Logic Pro is not focused. Please ensure Logic Pro is the frontmost application.")
+            return false
+        }
+        
+        // Normalize to Track 1: Send "Select Previous Track" repeatedly (max 7-10 times)
+        print("Normalizing to Track 1...")
+        let maxNormalizationPresses = 10
+        for i in 1...maxNormalizationPresses {
+            // Verify window is key before each press
+            guard verifyLogicProIsKey() else {
+                print("ERROR: Logic Pro window lost focus during normalization")
+                appState.setError("Logic Pro window lost focus during navigation. Please ensure Logic Pro remains the frontmost application.")
+                return false
+            }
+            
+            let prevModString = modifiersToString(previousBinding.modifiers)
+            let prevModPrefix = prevModString.isEmpty ? "" : "\(prevModString)+"
+            print("  Normalization press \(i)/\(maxNormalizationPresses): \(prevModPrefix)keyCode[\(previousBinding.keyCode)]")
+            
+            sendHIDKey(previousBinding.keyCode, modifiers: previousBinding.modifiers)
+            usleep(80_000) // 80ms delay between each press (reliable under load)
+        }
+        print("Completed normalization to Track 1 (\(maxNormalizationPresses) presses)")
+        
+        // Move to requested track: Send "Select Next Track" (targetTrack - 1) times
+        let nextPresses = targetTrack - 1
+        if nextPresses > 0 {
+            print("Navigating to track \(targetTrack) (\(nextPresses) 'Next Track' presses)...")
+            for i in 1...nextPresses {
+                // Verify window is key before each press
+                guard verifyLogicProIsKey() else {
+                    print("ERROR: Logic Pro window lost focus during navigation")
+                    appState.setError("Logic Pro window lost focus during navigation. Please ensure Logic Pro remains the frontmost application.")
+                    return false
+                }
+                
+                let nextModString = modifiersToString(nextBinding.modifiers)
+                let nextModPrefix = nextModString.isEmpty ? "" : "\(nextModString)+"
+                print("  Navigation press \(i)/\(nextPresses): \(nextModPrefix)keyCode[\(nextBinding.keyCode)]")
+                
+                sendHIDKey(nextBinding.keyCode, modifiers: nextBinding.modifiers)
+                usleep(80_000) // 80ms delay between each press (reliable under load)
+            }
+            print("Completed navigation to track \(targetTrack)")
+        } else {
+            print("Already at track 1 (target track)")
+        }
+        
+        // Wait 300ms for Logic to update selection visually and internally
+        usleep(300_000)
+        
+        // Add 150ms stabilization delay (Logic needs extra time to finalize selection during heavy sessions)
+        usleep(150_000)
+        
+        // Post-flight modifier flush
         releaseAllModifiers()
+        usleep(80_000) // 50-80ms delay
         
-        sendHIDKey(trackBinding.keyCode, modifiers: trackBinding.modifiers)
-        
-        // Hard-reset modifiers after track selection
-        releaseAllModifiers()
-        
-        // Wait 300ms for Logic to process track selection, then additional 80ms after modifier release
-        usleep(300_000) // 300ms delay for Logic to update selected track
-        usleep(80_000)  // 80ms delay after modifier release
-        
+        print("Track navigation complete: Track \(targetTrack) selected")
         return true
     }
     
@@ -167,15 +272,20 @@ class LogicController {
         return parts.joined(separator: "+")
     }
 
-    /// Executes mute command for a track
+    /// Executes mute command for a track using relative navigation
     private func executeMute(track: Int, appState: AppState) {
         focusLogic()
         
-        // Hard-reset modifiers before starting
-        releaseAllModifiers()
+        // Pre-flight modifier flush
+        guard preFlightModifierFlush() else {
+            appState.setError("Logic Pro is not focused. Please ensure Logic Pro is the frontmost application.")
+            return
+        }
         
-        guard selectTrack(track, appState: appState) else { return }
+        // Navigate to track using relative navigation
+        guard selectTrackRelative(track, appState: appState) else { return }
 
+        // Get mute binding
         guard let muteBinding = keybindingManager.getMuteBinding() else {
             let commandName = keybindingManager.getCommandName(for: "mute")
             appState.setError("Your \(commandName) shortcut is not mapped in Logic Pro. Voice control requires this command to have a keybinding.")
@@ -190,27 +300,40 @@ class LogicController {
         let muteModString = modifiersToString(muteBinding.modifiers)
         let muteModPrefix = muteModString.isEmpty ? "" : "\(muteModString)+"
         print("Mute keybinding: \(muteModPrefix)keyCode[\(muteBinding.keyCode)]")
-        print("Modifiers active before mute key: checking...")
         
-        // Hard-reset modifiers before sending mute key
+        // Additional modifier flush after navigation (150ms stabilization already applied in selectTrackRelative)
         releaseAllModifiers()
-        usleep(50_000) // 50ms delay after modifier release before mute key
+        usleep(80_000) // 50-80ms delay after modifier release before mute key
+        
+        // Verify window is key before sending mute key
+        guard verifyLogicProIsKey() else {
+            print("ERROR: Logic Pro window is not key before mute")
+            appState.setError("Logic Pro window is not active. Please ensure Logic Pro is the frontmost application.")
+            return
+        }
         
         sendHIDKey(muteBinding.keyCode, modifiers: muteBinding.modifiers)
         
-        // Hard-reset modifiers after mute key
+        // Post-mute modifier flush
         releaseAllModifiers()
+        
+        print("Mute command executed successfully for track \(track)")
     }
 
-    /// Executes solo command for a track
+    /// Executes solo command for a track using relative navigation
     private func executeSolo(track: Int, appState: AppState) {
         focusLogic()
         
-        // Hard-reset modifiers before starting
-        releaseAllModifiers()
+        // Pre-flight modifier flush
+        guard preFlightModifierFlush() else {
+            appState.setError("Logic Pro is not focused. Please ensure Logic Pro is the frontmost application.")
+            return
+        }
         
-        guard selectTrack(track, appState: appState) else { return }
+        // Navigate to track using relative navigation
+        guard selectTrackRelative(track, appState: appState) else { return }
 
+        // Get solo binding
         guard let soloBinding = keybindingManager.getSoloBinding() else {
             let commandName = keybindingManager.getCommandName(for: "solo")
             appState.setError("Your \(commandName) shortcut is not mapped in Logic Pro. Voice control requires this command to have a keybinding.")
@@ -226,14 +349,23 @@ class LogicController {
         let soloModPrefix = soloModString.isEmpty ? "" : "\(soloModString)+"
         print("Solo keybinding: \(soloModPrefix)keyCode[\(soloBinding.keyCode)]")
         
-        // Hard-reset modifiers before sending solo key
+        // Additional modifier flush after navigation (150ms stabilization already applied in selectTrackRelative)
         releaseAllModifiers()
-        usleep(50_000) // 50ms delay after modifier release before solo key
+        usleep(80_000) // 50-80ms delay after modifier release before solo key
+        
+        // Verify window is key before sending solo key
+        guard verifyLogicProIsKey() else {
+            print("ERROR: Logic Pro window is not key before solo")
+            appState.setError("Logic Pro window is not active. Please ensure Logic Pro is the frontmost application.")
+            return
+        }
         
         sendHIDKey(soloBinding.keyCode, modifiers: soloBinding.modifiers)
         
-        // Hard-reset modifiers after solo key
+        // Post-solo modifier flush
         releaseAllModifiers()
+        
+        print("Solo command executed successfully for track \(track)")
     }
 
     // MARK: - Action Execution
@@ -290,9 +422,9 @@ class LogicController {
 
         case .setVolume(let track, _):
             // Volume control would require more complex UI scripting
-            // For now, just select the track using user's configured key binding
+            // For now, just select the track using relative navigation
             focusLogic()
-            guard selectTrack(track, appState: appState) else { return }
+            guard selectTrackRelative(track, appState: appState) else { return }
             appState.setError("Volume control not yet implemented via keyboard shortcuts")
             return
 
