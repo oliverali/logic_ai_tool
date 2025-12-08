@@ -1,6 +1,6 @@
 # Logic Pro Voice Control
 
-A macOS app that allows you to control Logic Pro using voice commands powered by Deepgram.
+A macOS app that allows you to control Logic Pro using natural language commands. Features a premium DAW plugin-style UI with voice and typed input modes, powered by Deepgram speech recognition and a fine-tuned GPT-3.5-Turbo model for intent understanding.
 
 ## ⚠️ Important: Project Structure Change
 
@@ -18,10 +18,21 @@ A macOS app that allows you to control Logic Pro using voice commands powered by
 
 ## Quick Start
 
-1. **Add your Deepgram API key:**
+1. **Add your API keys:**
+   
+   **Option A: Config.plist (Recommended for app bundle)**
    - Open `LogicVoiceControl/Config.plist`
-   - Replace the API key with your actual Deepgram API key
+   - Replace `DeepgramAPIKey` with your actual Deepgram API key
+   - Replace `OpenAIAPIKey` with your actual OpenAI API key
    - Save the file
+   
+   **Option B: .env file (For development/scripts)**
+   - Create a `.env` file in the project root:
+     ```bash
+     echo "OPENAI_API_KEY=your-openai-key-here" > .env
+     ```
+   - The fine-tuning script will use this automatically
+   - Note: The app still needs keys in `Config.plist` to run
 
 2. **Open the project in Xcode:**
    ```bash
@@ -30,12 +41,12 @@ A macOS app that allows you to control Logic Pro using voice commands powered by
 
 3. **Build and run:**
    - Press `Cmd + R` to build and run
-   - The app will launch and you'll see the voice control interface
+   - The app will launch with a premium DAW plugin-style interface
 
 4. **Grant permissions:**
    - **Accessibility:** System Settings → Privacy & Security → Accessibility → Enable LogicVoiceControl
    - **Input Monitoring:** System Settings → Privacy & Security → Input Monitoring → Enable LogicVoiceControl
-   - **Microphone:** The app will prompt you on first use
+   - **Microphone:** The app will prompt you on first use (for voice mode)
 
 ## Fine-Tuning the Intent Engine
 
@@ -59,29 +70,54 @@ The app uses a fine-tuned GPT-3.5-Turbo model for natural language understanding
    - The app automatically uses the fine-tuned model if `Config/finetuned_model.txt` exists
    - Falls back to base `gpt-3.5-turbo` if not found
    - Check console logs to see which model is being used
+   - **Note:** This project includes a pre-trained fine-tuned model (`ft:gpt-3.5-turbo-0125:personal:logic-voice-control:CkeDdW7h`) trained on 330 examples
 
-**Note:** You need an OpenAI API key in your `.env` file or environment:
-```bash
-export OPENAI_API_KEY='your-key-here'
-```
+**Note:** The fine-tuning script requires an OpenAI API key. You can provide it via:
+- `.env` file in project root (automatically loaded)
+- Environment variable: `export OPENAI_API_KEY='your-key-here'`
+
+The app itself uses the API key from `Config.plist` for runtime operation.
 
 ## Usage
 
-1. **Make sure Logic Pro is running** before starting voice control
-2. Choose input mode: **VOICE** or **TYPED**
-3. Choose execution mode: **EXECUTE** (performs actions) or **EXPLAIN** (shows instructions)
-4. Speak or type commands like:
-   - "play", "stop", "record"
-   - "mute track 1", "unmute track 2"
-   - "make the drums underwater"
-   - "pan left slowly"
-   - "make it brighter and punchier" (multi-effect)
-   - "fade in the drums" (automation)
-   - etc.
+### Interface Overview
 
-5. Click "Stop Listening" to pause voice capture (voice mode)
-6. Use "Undo" to undo the last command
-7. Use "Retry" if you encounter an error
+The app features a premium DAW plugin-style interface with:
+- **Dark theme** with neon accent colors (cyan, purple, amber)
+- **Status LED** showing current system state (idle, listening, processing, executing)
+- **Mode toggles** for Input Mode (VOICE/TYPED) and Execution Mode (EXECUTE/EXPLAIN)
+- **Command engine panel** with glowing text input field
+- **Output panel** showing command interpretation and instructions
+
+### Using the App
+
+1. **Make sure Logic Pro is running** (required for EXECUTE mode)
+2. **Choose input mode:**
+   - **VOICE**: Click "Start Listening" to use voice commands
+   - **TYPED**: Type commands directly in the text field
+3. **Choose execution mode:**
+   - **EXECUTE**: Performs actions in Logic Pro (requires Logic Pro running)
+   - **EXPLAIN**: Shows step-by-step instructions only (no execution)
+4. **Enter commands:**
+   - Basic: "play", "stop", "record"
+   - Track control: "mute track 1", "unmute track 2"
+   - Effects: "make the drums underwater", "add reverb"
+   - Automation: "pan left slowly", "fade in the drums"
+   - Multi-effect: "make it brighter and punchier"
+   - And 30+ more supported intents
+
+### Keyboard Shortcuts
+
+- **⌘K**: Focus the command input field (typed mode)
+- **⌘↩ (Command+Return)**: Submit the current command
+- **Return/Enter**: Also submits the command (when field is focused)
+
+### Voice Mode
+
+- Click "Start Listening" to begin voice capture
+- Speak your command clearly
+- The app processes the final transcript automatically
+- Click "Stop Listening" to pause voice capture
 
 ## Permissions
 
@@ -110,23 +146,91 @@ The Unified Intent Engine supports 30+ intents including:
 
 ## Troubleshooting
 
-- **"Deepgram API key not configured"**: Make sure you've added your API key to `Config.plist`
-- **"OpenAI API key missing"**: Add your OpenAI API key to `Config.plist` or `.env` file for Unified Intent Engine
-- **"Logic Pro is not running"**: Open Logic Pro before starting voice control (in EXECUTE mode)
-- **Microphone not working**: Check System Settings > Privacy & Security > Microphone and ensure the app has permission
+### API Key Issues
+
+- **"Deepgram API key not configured"**: 
+  - Add your Deepgram API key to `LogicVoiceControl/Config.plist` under `DeepgramAPIKey`
+  - Restart the app after adding the key
+
+- **"OpenAI API key missing"**: 
+  - Add your OpenAI API key to `LogicVoiceControl/Config.plist` under `OpenAIAPIKey`
+  - Or create a `.env` file in the project root (for fine-tuning scripts)
+  - The app requires the key in `Config.plist` to function
+
+### Logic Pro Issues
+
+- **"Logic Pro is not running"**: 
+  - Open Logic Pro before using EXECUTE mode
+  - This error only appears in EXECUTE mode (EXPLAIN mode works without Logic Pro)
+
+### Permission Issues
+
+- **Microphone not working**: 
+  - Check System Settings > Privacy & Security > Microphone
+  - Ensure LogicVoiceControl has permission
+  - Restart the app after granting permission
+
 - **"Permission denied" or keyboard events not working**: 
-  - Ensure **Accessibility** permission is enabled in System Settings
-  - Ensure **Input Monitoring** permission is enabled in System Settings
+  - Ensure **Accessibility** permission is enabled: System Settings → Privacy & Security → Accessibility
+  - Ensure **Input Monitoring** permission is enabled: System Settings → Privacy & Security → Input Monitoring
   - **Quit and restart** the app after granting permissions
-- **App not found in System Settings**: Make sure you've built the app at least once in Xcode
-- **Fine-tuned model not loading**: Check that `Config/finetuned_model.txt` exists and contains a valid model ID
+  - The app must be built and run at least once for it to appear in System Settings
+
+### App Issues
+
+- **App not found in System Settings**: 
+  - Make sure you've built the app at least once in Xcode
+  - The app must be run from Xcode or launched as a .app bundle
+
+- **Fine-tuned model not loading**: 
+  - Check that `Config/finetuned_model.txt` exists and contains a valid model ID
+  - The file should be in the project root `Config/` directory
+  - The app will fall back to base `gpt-3.5-turbo` if the file is not found
+  - Check Xcode console logs to see which model is being used
+
+- **Commands not being recognized**: 
+  - Ensure you're using the fine-tuned model (check console logs)
+  - Try commands from your training dataset
+  - Check that OpenAI API key is valid and has sufficient credits
 
 ## Project Structure
 
-This is now a standard Xcode macOS App project:
-- `LogicVoiceControl.xcodeproj` - Xcode project file
-- `LogicVoiceControl/` - Source files directory
-- `Package.swift.old` - Archived (no longer used)
+This is a standard Xcode macOS App project:
+
+```
+LogicVoiceControl/
+├── LogicVoiceControl.xcodeproj/    # Xcode project
+├── LogicVoiceControl/              # Source files
+│   ├── Models/                     # Data models (LogicAction, UnifiedIntent, etc.)
+│   ├── Prompts/                    # System prompts for LLM
+│   ├── UI/                         # UI components (PluginColors, PluginComponents)
+│   ├── Config.plist                # API keys configuration
+│   └── [Other Swift files]
+├── Config/                         # Configuration files
+│   └── finetuned_model.txt         # Fine-tuned model ID (auto-generated)
+├── Scripts/                        # Utility scripts
+│   └── finetune_gpt.py             # Fine-tuning automation script
+├── model/                          # Fine-tuning dataset and tools
+│   └── finetune_dataset.jsonl      # Training dataset (330 examples)
+└── README.md                       # This file
+```
 
 For detailed build instructions, see [BUILD_INSTRUCTIONS.md](BUILD_INSTRUCTIONS.md).
+
+## Architecture
+
+- **DeepgramManager**: Handles voice recognition via Deepgram WebSocket API
+- **UnifiedIntentEngine**: GPT-3.5-Turbo fine-tuned model for intent parsing
+- **LogicController**: Executes commands in Logic Pro via HID keyboard events
+- **LogicKeybindingManager**: Reads and validates Logic Pro key bindings
+- **AppState**: Centralized observable state management
+- **ContentView**: Premium DAW plugin-style UI with SwiftUI
+
+## Technology Stack
+
+- **SwiftUI**: Modern declarative UI framework
+- **Deepgram**: Real-time speech recognition
+- **OpenAI GPT-3.5-Turbo**: Fine-tuned for intent classification
+- **CoreGraphics/CGEvent**: Keyboard event injection
+- **AppKit**: macOS integration and permissions
 
