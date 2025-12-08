@@ -26,6 +26,37 @@ enum LogicAction: Equatable {
     case quantize(parameters: [String: String]?)
     case quantizeRegion(parameters: [String: String]?)
     case adjustVolume(parameters: [String: String]?)
+    
+    // Filtering
+    case applyLowpassFilter(parameters: [String: String]?)
+    case applyHighpassFilter(parameters: [String: String]?)
+    
+    // Panning & Stereo
+    case adjustPan(parameters: [String: String]?)
+    case adjustStereoWidth(parameters: [String: String]?)
+    
+    // Effects
+    case applyDelay(parameters: [String: String]?)
+    case applySaturation(parameters: [String: String]?)
+    case applyChorus(parameters: [String: String]?)
+    case applyModulation(parameters: [String: String]?)
+    case applyWidening(parameters: [String: String]?)
+    
+    // Processing
+    case noiseReduction(parameters: [String: String]?)
+    case timeStretch(parameters: [String: String]?)
+    
+    // Automation
+    case automateEffect(parameters: [String: String]?)
+    
+    // Multi-effect (parameters may contain JSON string for nested effects array)
+    case multiEffect(parameters: [String: String]?)
+    
+    // Transport
+    case selectNextTrack
+    case selectPreviousTrack
+    
+    // Special
     case clarify
     case manualOnly
 
@@ -63,6 +94,36 @@ enum LogicAction: Equatable {
             return "Quantize Region"
         case .adjustVolume:
             return "Adjust Volume"
+        case .applyLowpassFilter:
+            return "Apply Low-Pass Filter"
+        case .applyHighpassFilter:
+            return "Apply High-Pass Filter"
+        case .adjustPan:
+            return "Adjust Pan"
+        case .adjustStereoWidth:
+            return "Adjust Stereo Width"
+        case .applyDelay:
+            return "Apply Delay"
+        case .applySaturation:
+            return "Apply Saturation"
+        case .applyChorus:
+            return "Apply Chorus"
+        case .applyModulation:
+            return "Apply Modulation"
+        case .applyWidening:
+            return "Apply Widening"
+        case .noiseReduction:
+            return "Noise Reduction"
+        case .timeStretch:
+            return "Time Stretch"
+        case .automateEffect:
+            return "Automate Effect"
+        case .multiEffect:
+            return "Multi-Effect"
+        case .selectNextTrack:
+            return "Select Next Track"
+        case .selectPreviousTrack:
+            return "Select Previous Track"
         case .clarify:
             return "Clarification Needed"
         case .manualOnly:

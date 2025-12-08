@@ -256,6 +256,7 @@ struct GlowingTextField: View {
     let placeholder: String
     @Binding var text: String
     @FocusState.Binding var isFocused: Bool
+    var onSubmit: (() -> Void)? = nil
     
     @State private var internalFocusState: Bool = false
     
@@ -269,7 +270,8 @@ struct GlowingTextField: View {
                 if focused {
                     isFocused = true
                 }
-            }
+            },
+            onSubmit: onSubmit
         )
         .font(.system(size: 14, weight: .regular, design: .default))
         .foregroundColor(.textPrimary)
@@ -293,6 +295,7 @@ struct TextFieldNoFocusRing: NSViewRepresentable {
     let placeholder: String
     @Binding var text: String
     let onFocusChange: (Bool) -> Void
+    let onSubmit: (() -> Void)?
     
     func makeNSView(context: Context) -> NSTextField {
         let textField = NSTextField()
@@ -356,8 +359,12 @@ struct TextFieldNoFocusRing: NSViewRepresentable {
         
         func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
             if commandSelector == #selector(NSResponder.insertNewline(_:)) {
-                // Handle return key if needed
-                return false
+                // Return key = submit the command
+                // For single-line text fields, Return should always submit
+                DispatchQueue.main.async {
+                    self.parent.onSubmit?()
+                }
+                return true  // Return true to indicate we handled the event (prevents default text selection)
             }
             return false
         }

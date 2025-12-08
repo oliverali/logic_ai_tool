@@ -186,11 +186,11 @@ struct ContentView: View {
                                 ? "Provide clarification..."
                                 : "Enter command (e.g., 'play', 'mute track 1')",
                             text: $typedInput,
-                            isFocused: $isTextFieldFocused
+                            isFocused: $isTextFieldFocused,
+                            onSubmit: {
+                                processInput()
+                            }
                         )
-                        .onSubmit {
-                            processInput()
-                        }
                         
                         TransportButton(icon: "arrow.right.circle.fill") {
                             processInput()
@@ -390,7 +390,10 @@ struct ContentView: View {
                                 GlowingTextField(
                                     placeholder: "Type your response...",
                                     text: $typedInput,
-                                    isFocused: $isTextFieldFocused
+                                    isFocused: $isTextFieldFocused,
+                                    onSubmit: {
+                                        processClarificationInput()
+                                    }
                                 )
                                 
                                 TransportButton(icon: "arrow.right.circle.fill") {
@@ -413,8 +416,8 @@ struct ContentView: View {
                     .padding(.vertical, 40)
                 }
                 
-                // Error message
-                if let error = appState.errorMessage {
+                // Error message (only show in EXECUTE mode, not in EXPLAIN mode)
+                if let error = appState.errorMessage, appState.executionMode == .execute {
                     HStack(spacing: 8) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .font(.system(size: 12))
@@ -524,6 +527,9 @@ struct ContentView: View {
         typedInput = ""
         appState.clearClarificationState()
         
+        // Clear any previous error messages when starting a new command
+        appState.clearError()
+        
         UnifiedIntentEngine.shared.parseIntent(
             input: input,
             lastUserCommand: appState.lastUserCommand
@@ -601,10 +607,14 @@ struct ContentView: View {
             appState.setStatus(.idle)
         } else if response.action.intent == "manual_only" {
             // Manual only - show instructions, never execute
+            // Clear any error messages - we're just showing instructions
             appState.setStatus(.idle)
+            appState.clearError()
         } else if appState.executionMode == .explain {
-            // Explain mode - show instructions
+            // Explain mode - show instructions only, never execute
+            // Clear any error messages (including NYI messages) - we're just showing instructions
             appState.setStatus(.idle)
+            appState.clearError()
         } else {
             // Execute mode - convert to LogicAction and execute
             if let action = convertIntentToLogicAction(response) {
@@ -666,6 +676,36 @@ struct ContentView: View {
             return .quantize(parameters: parameters)
         case "quantize_region":
             return .quantizeRegion(parameters: parameters)
+        case "apply_lowpass_filter":
+            return .applyLowpassFilter(parameters: parameters)
+        case "apply_highpass_filter":
+            return .applyHighpassFilter(parameters: parameters)
+        case "adjust_pan":
+            return .adjustPan(parameters: parameters)
+        case "adjust_stereo_width":
+            return .adjustStereoWidth(parameters: parameters)
+        case "apply_delay":
+            return .applyDelay(parameters: parameters)
+        case "apply_saturation":
+            return .applySaturation(parameters: parameters)
+        case "apply_chorus":
+            return .applyChorus(parameters: parameters)
+        case "apply_modulation":
+            return .applyModulation(parameters: parameters)
+        case "apply_widening":
+            return .applyWidening(parameters: parameters)
+        case "noise_reduction":
+            return .noiseReduction(parameters: parameters)
+        case "time_stretch":
+            return .timeStretch(parameters: parameters)
+        case "automate_effect":
+            return .automateEffect(parameters: parameters)
+        case "multi_effect":
+            return .multiEffect(parameters: parameters)
+        case "select_next_track":
+            return .selectNextTrack
+        case "select_previous_track":
+            return .selectPreviousTrack
         case "clarify", "manual_only":
             return nil
         default:

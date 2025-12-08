@@ -14,10 +14,12 @@ class UnifiedIntentEngine {
     private let apiEndpoint = "https://api.openai.com/v1/chat/completions"
     
     // Model Configuration
-    // - Base model: "gpt-4o-mini"
-    // - Fine-tuned model: "ft:gpt-3.5-turbo-0125:personal:logic-voice-control:CkLgyW6J"
-    // Using fine-tuned model trained on 262 examples
-    private let model = "ft:gpt-3.5-turbo-0125:personal:logic-voice-control:CkLgyW6J"
+    // - Base model: "gpt-3.5-turbo"
+    // - Fine-tuned model: Loaded from Config/finetuned_model.txt
+    // Falls back to base model if fine-tuned model not found
+    private var model: String {
+        ConfigLoader.shared.getFinetunedModelName() ?? "gpt-3.5-turbo"
+    }
     
     private let maxRetries = 2
     
@@ -86,7 +88,7 @@ class UnifiedIntentEngine {
         var requestBody: [String: Any] = [
             "model": model,
             "messages": messages,
-            "temperature": 0.3,
+            "temperature": 0.5,
             "max_tokens": 500
         ]
         

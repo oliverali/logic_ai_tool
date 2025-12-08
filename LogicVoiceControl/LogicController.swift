@@ -628,6 +628,126 @@ class LogicController {
             appState.setError("Volume adjustment is not yet implemented. Showing instructions instead.")
             return
             
+        case .applyLowpassFilter(let parameters):
+            print("[execute] Action: applyLowpassFilter")
+            if let instructions = appState.currentInstructions {
+                // Instructions already set by UnifiedIntentEngine
+            }
+            appState.setError("Low-pass filter is not yet automated. Showing instructions only.")
+            return
+            
+        case .applyHighpassFilter(let parameters):
+            print("[execute] Action: applyHighpassFilter")
+            if let instructions = appState.currentInstructions {
+                // Instructions already set by UnifiedIntentEngine
+            }
+            appState.setError("High-pass filter is not yet automated. Showing instructions only.")
+            return
+            
+        case .adjustPan(let parameters):
+            print("[execute] Action: adjustPan")
+            if let instructions = appState.currentInstructions {
+                // Instructions already set by UnifiedIntentEngine
+            }
+            appState.setError("Pan adjustment is not yet automated. Showing instructions only.")
+            return
+            
+        case .adjustStereoWidth(let parameters):
+            print("[execute] Action: adjustStereoWidth")
+            if let instructions = appState.currentInstructions {
+                // Instructions already set by UnifiedIntentEngine
+            }
+            appState.setError("Stereo width adjustment is not yet automated. Showing instructions only.")
+            return
+            
+        case .applyDelay(let parameters):
+            print("[execute] Action: applyDelay")
+            if let instructions = appState.currentInstructions {
+                // Instructions already set by UnifiedIntentEngine
+            }
+            appState.setError("Delay application is not yet automated. Showing instructions only.")
+            return
+            
+        case .applySaturation(let parameters):
+            print("[execute] Action: applySaturation")
+            if let instructions = appState.currentInstructions {
+                // Instructions already set by UnifiedIntentEngine
+            }
+            appState.setError("Saturation is not yet automated. Showing instructions only.")
+            return
+            
+        case .applyChorus(let parameters):
+            print("[execute] Action: applyChorus")
+            if let instructions = appState.currentInstructions {
+                // Instructions already set by UnifiedIntentEngine
+            }
+            appState.setError("Chorus application is not yet automated. Showing instructions only.")
+            return
+            
+        case .applyModulation(let parameters):
+            print("[execute] Action: applyModulation")
+            if let instructions = appState.currentInstructions {
+                // Instructions already set by UnifiedIntentEngine
+            }
+            appState.setError("Modulation is not yet automated. Showing instructions only.")
+            return
+            
+        case .applyWidening(let parameters):
+            print("[execute] Action: applyWidening")
+            if let instructions = appState.currentInstructions {
+                // Instructions already set by UnifiedIntentEngine
+            }
+            appState.setError("Stereo widening is not yet automated. Showing instructions only.")
+            return
+            
+        case .noiseReduction(let parameters):
+            print("[execute] Action: noiseReduction")
+            if let instructions = appState.currentInstructions {
+                // Instructions already set by UnifiedIntentEngine
+            }
+            appState.setError("Noise reduction is not yet automated. Showing instructions only.")
+            return
+            
+        case .timeStretch(let parameters):
+            print("[execute] Action: timeStretch")
+            if let instructions = appState.currentInstructions {
+                // Instructions already set by UnifiedIntentEngine
+            }
+            appState.setError("Time stretching is not yet automated. Showing instructions only.")
+            return
+            
+        case .automateEffect(let parameters):
+            print("[execute] Action: automateEffect")
+            if let instructions = appState.currentInstructions {
+                // Instructions already set by UnifiedIntentEngine
+            }
+            appState.setError("Effect automation is not yet automated. Showing instructions only.")
+            return
+            
+        case .multiEffect(let parameters):
+            print("[execute] Action: multiEffect")
+            if let instructions = appState.currentInstructions {
+                // Instructions already set by UnifiedIntentEngine
+            }
+            appState.setError("Multi-effect processing is not yet automated. Showing instructions only.")
+            return
+            
+        case .selectNextTrack:
+            print("[execute] Action: selectNextTrack")
+            if let instructions = appState.currentInstructions {
+                // Instructions already set by UnifiedIntentEngine
+            }
+            appState.setError("Track navigation is not yet automated. Showing instructions only.")
+            return
+            
+        case .selectPreviousTrack:
+            print("[execute] Action: selectPreviousTrack")
+            if let instructions = appState.currentInstructions {
+                // Instructions already set by UnifiedIntentEngine
+            }
+            appState.setError("Track navigation is not yet automated. Showing instructions only.")
+            return
+            
         case .clarify:
             print("[execute] Action: clarify")
             // Clarification is handled in AppState, should not reach here
