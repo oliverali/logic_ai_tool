@@ -82,3 +82,4 @@ echo "   If you need to grant permissions, go to:"
 echo "   System Settings → Privacy & Security → Accessibility"
 echo "   System Settings → Privacy & Security → Input Monitoring"
 
+

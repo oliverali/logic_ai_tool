@@ -354,10 +354,35 @@ Audio Input → AVAudioEngine → Format Conversion → WebSocket → Deepgram
 **Helper Functions**:
 
 **sendHIDKey(_:modifiers:)**:
+- Verifies Logic Pro window is key before EVERY HID event (via `verifyLogicProIsKey()`)
+- Releases all modifiers BEFORE sending key (via `releaseAllModifiers()`)
+- Waits 20ms after modifier release
 - Creates CGEvent with HID system state source
 - Posts to `.cghidEventTap` (HID-level event tap)
 - 30ms delay between key down and key up
+- Releases all modifiers AFTER sending key (if modifiers were used)
+- Waits 20ms after post-key modifier release
 - Logs key code and modifiers for debugging
+
+**releaseAllModifiers()**:
+- Explicitly releases all modifier keys (Command, Shift, Option, Control)
+- Prevents modifiers from "sticking" and affecting subsequent key presses
+- Releases both left and right variants of Shift, Option, and Control
+- Used before and after HID key events for modifier safety
+
+**verifyLogicProIsKey()**:
+- Verifies Logic Pro is frontmost application
+- Checks bundle identifier matches "com.apple.logic10"
+- Verifies Logic Pro exists in running applications
+- Returns Bool indicating if window is key and ready for HID events
+- Called before EVERY HID event to ensure proper delivery
+
+**preFlightModifierFlush()**:
+- Performs modifier flush before starting track-related actions
+- Releases all modifiers
+- Waits 80ms delay
+- Verifies Logic Pro window is key
+- Returns Bool for success/failure
 
 **focusLogic()**:
 - Finds Logic Pro using exact bundle ID `"com.apple.logic10"`
@@ -366,11 +391,15 @@ Audio Input → AVAudioEngine → Format Conversion → WebSocket → Deepgram
 - Verifies Logic Pro is frontmost application
 - Logs activation status and PID
 
-**selectTrack(_:appState:)**:
-- Gets track selection binding from LogicKeybindingManager
-- Checks if binding is missing (shows warning if default)
-- Sends track selection key via HID
-- Waits 200ms for track selection to complete
+**selectTrackRelative(_:appState:)**:
+- Uses relative navigation (Previous/Next Track commands) instead of direct track selection
+- Requires user to have "Select Previous Track" and "Select Next Track" bound in Logic Pro
+- Normalizes to Track 1 by sending "Select Previous Track" repeatedly (max 10 times)
+- Navigates to target track by sending "Select Next Track" (targetTrack - 1) times
+- Verifies window is key before each navigation press
+- Uses 80ms delay between each navigation press
+- Waits 300ms + 150ms stabilization delay after navigation completes
+- Performs pre-flight and post-flight modifier flushes
 - Returns Bool for success/failure
 
 **executeMute(track:appState:)** and **executeSolo(track:appState:)**:
@@ -398,23 +427,47 @@ case .play, .stop:
 case .mute(let track):
     executeMute(track: track, appState: appState)
     // Which calls:
-    // 1. focusLogic()
-    // 2. selectTrack() - sends track selection key, waits 200ms
-    // 3. sendHIDKey() - sends mute key
+    // 1. focusLogic() - activates Logic Pro, waits 300ms
+    // 2. preFlightModifierFlush() - releases modifiers, verifies window is key
+    // 3. selectTrackRelative() - relative navigation to track:
+    //    a. Normalizes to Track 1 (Previous Track × 10, 80ms between)
+    //    b. Navigates to target (Next Track × (target-1), 80ms between)
+    //    c. Waits 300ms + 150ms stabilization
+    //    d. Post-flight modifier flush
+    // 4. Additional modifier flush (80ms delay)
+    // 5. verifyLogicProIsKey() - verifies window is key
+    // 6. sendHIDKey() - sends mute key with modifier safety
+    // 7. Post-mute modifier flush
 ```
 
 **Critical Implementation Details**:
 - Uses `CGEventSource(stateID: .hidSystemState)` for DAW compatibility
 - Posts to `.cghidEventTap` (HID-level event tap, required for Logic Pro)
-- **Timing delays**:
+- **Modifier Safety**:
+  - Releases all modifiers before and after every HID event
+  - Pre-flight modifier flush before track navigation
+  - Post-flight modifier flush after track navigation
+  - Prevents modifier keys from "sticking"
+- **Window Verification**:
+  - Verifies Logic Pro window is key before EVERY HID event
+  - Checks bundle identifier and running applications
+  - Retries activation if window is not key
+- **Timing delays** (using `usleep()` for microsecond precision):
   - 300ms delay after app activation (critical for Logic Pro)
-  - 200ms delay after track selection
+  - 80ms delay between track navigation presses (reliable under load)
+  - 300ms + 150ms stabilization delay after track navigation completes
+  - 20ms delay after modifier release (before/after keys)
   - 30ms delay between key down and key up
+- **Track Navigation**:
+  - Uses relative navigation (Previous/Next Track) instead of direct selection
+  - Normalizes to Track 1 first, then navigates to target
+  - Requires user to bind "Select Previous Track" and "Select Next Track" in Logic Pro
+  - No defaults for relative navigation commands (must be user-bound)
 - Uses exact bundle ID `"com.apple.logic10"` (not partial match)
 - Only uses `.activateIgnoringOtherApps` (no `.activateAllWindows`)
 - Verifies Logic Pro is frontmost after activation
 - Checks for missing key bindings and shows warnings
-- Enhanced logging for debugging
+- Enhanced logging for debugging HID events and navigation
 
 ---
 
@@ -460,7 +513,12 @@ struct Keybinding {
 - `934`: Mute Selected Tracks
 - `902`: Solo Selected Tracks
 - `960`: Undo
-- `1001-1009`: Select Track 1-9
+- `1001-1009`: Select Track 1-9 (direct selection, used for reference)
+- **Relative Navigation**: Previous/Next Track commands searched dynamically (no fixed IDs)
+  - Searches command ID ranges: 1010-1050, 2000-2050, 3000-3050
+  - First match in range = Previous Track
+  - Second match in range = Next Track
+  - **No defaults** - user must bind these commands in Logic Pro
 
 **Modifier Encoding**:
 - `1`: Command (⌘)
@@ -479,7 +537,10 @@ struct Keybinding {
 - `getMuteBinding() -> Keybinding?`: Get mute binding
 - `getSoloBinding() -> Keybinding?`: Get solo binding
 - `getUndoBinding() -> Keybinding?`: Get undo binding
-- `getTrackSelectionBinding(track:) -> Keybinding?`: Get track selection binding
+- `getTrackSelectionBinding(track:) -> Keybinding?`: Get direct track selection binding (1-9, for reference)
+- `getPreviousTrackBinding() -> Keybinding?`: Get "Select Previous Track" binding (user-defined only, no defaults)
+- `getNextTrackBinding() -> Keybinding?`: Get "Select Next Track" binding (user-defined only, no defaults)
+- `findBindingByCommandName(_:)`: Search KeyCommands by name variations (internal helper)
 - `reload()`: Reload from preferences
 
 **Binding Source Tracking**:
@@ -495,7 +556,8 @@ If preferences unavailable, uses Logic Pro defaults:
 - Mute: M (46)
 - Solo: S (1)
 - Undo: Cmd+Z (6 + Command)
-- Track Selection: Cmd+1-9
+- Track Selection (Direct): Cmd+1-9 (for reference, not used in navigation)
+- **Relative Navigation**: No defaults - user must bind "Select Previous Track" and "Select Next Track" in Logic Pro
 
 **Error Handling**:
 - When `isBindingMissing(for:)` returns `true`, shows warning:
@@ -573,10 +635,19 @@ enum LogicAction: Equatable {
     c. Activates Logic Pro (focusLogic) with exact bundle ID "com.apple.logic10"
     d. Waits 300ms for Logic Pro to become active
     e. Verifies Logic Pro is frontmost
-    f. Gets key binding from LogicKeybindingManager (checks if default)
-    g. Shows warning if binding is missing from user preferences
-    h. Sends HID-level CGEvent keyboard event via .cghidEventTap
-    i. Waits 30ms between key down/up
+    f. For track commands: Performs pre-flight modifier flush
+    g. For track commands: Uses relative navigation (selectTrackRelative):
+       - Normalizes to Track 1 (Previous Track × 10, 80ms between)
+       - Navigates to target (Next Track × (target-1), 80ms between)
+       - Waits 300ms + 150ms stabilization
+       - Post-flight modifier flush
+    h. Gets key binding from LogicKeybindingManager (checks if default)
+    i. Shows warning if binding is missing from user preferences
+    j. Verifies Logic Pro window is key before EVERY HID event
+    k. Releases all modifiers before sending key
+    l. Sends HID-level CGEvent keyboard event via .cghidEventTap
+    m. Waits 30ms between key down/up
+    n. Releases all modifiers after sending key (if modifiers used)
 11. Logic Pro receives HID keyboard event
 12. Action executed in Logic Pro
 13. AppState updated (status, lastAction)
@@ -924,6 +995,21 @@ class Manager {
 - **Missing Binding Warnings**: Shows helpful warnings when user key bindings are missing
 - **Enhanced Logging**: Comprehensive logging for debugging HID event delivery
 - **Permission Verification**: Checks if Accessibility/Input Monitoring permissions are granted
+- **Relative Track Navigation**: Switched from direct track selection (Cmd+1-9) to relative navigation (Previous/Next Track)
+  - More reliable under load and with custom key bindings
+  - Normalizes to Track 1 first, then navigates to target
+  - Requires user to bind "Select Previous Track" and "Select Next Track" in Logic Pro
+- **Modifier Safety System**: Comprehensive modifier key management
+  - Releases all modifiers before and after every HID event
+  - Pre-flight and post-flight modifier flushes for track navigation
+  - Prevents modifier keys from "sticking" and affecting subsequent commands
+- **Window Verification**: Verifies Logic Pro window is key before EVERY HID event
+  - Ensures proper event delivery
+  - Retries activation if window is not key
+- **Precise Timing**: Uses `usleep()` for microsecond-precision delays
+  - 80ms delays between track navigation presses (reliable under load)
+  - 300ms + 150ms stabilization delay after track navigation
+  - 20ms delays after modifier releases
 
 ---
 
@@ -969,6 +1055,10 @@ class Manager {
 - Verify your Logic Pro key bindings in Logic Pro preferences
 - Check if warnings appear about missing key bindings
 - Ensure Logic Pro preferences file exists at `~/Library/Preferences/com.apple.logic10.plist`
+- **For track commands**: Ensure "Select Previous Track" and "Select Next Track" are bound in Logic Pro > Key Commands
+  - These commands are required for relative track navigation
+  - No defaults are provided - user must bind these commands
+  - Check console for "WARNING: 'Select Previous/Next Track' binding not found" messages
 
 ### Debugging HID Events
 
@@ -982,9 +1072,14 @@ The app logs detailed information about HID event delivery:
 
 **Key Indicators**:
 - ✅ "SUCCESS: Logic Pro is now frontmost application" - Activation working
+- ✅ "SUCCESS: Logic Pro window is key and ready for HID events" - Window verification passed
 - ⚠️ "WARNING: Logic Pro may not be frontmost" - Activation may have failed
+- ⚠️ "WARNING: Logic Pro window is not key" - Window verification failed
 - ⚠️ "WARNING: Permissions may be missing" - Check System Settings
 - ✅ "HID key event sent successfully" - Event posted correctly
+- ✅ "Released all modifier keys" - Modifier safety system active
+- ✅ "Track navigation complete: Track X selected" - Relative navigation successful
+- ⚠️ "WARNING: 'Select Previous/Next Track' binding not found" - User must bind these commands
 
 ---
 
@@ -998,7 +1093,24 @@ The app logs detailed information about HID event delivery:
 
 ---
 
-**Last Updated**: 2024
-**Version**: 1.0
+**Last Updated**: 2024-12-19
+**Version**: 1.1
 **Maintainer**: Development Team
+
+---
+
+## Change Log
+
+### Version 1.1 (2024-12-19)
+- **Relative Track Navigation**: Switched from direct track selection to relative navigation using Previous/Next Track commands
+- **Modifier Safety System**: Added comprehensive modifier key management to prevent "sticky" modifiers
+- **Window Verification**: Added verification before every HID event to ensure proper delivery
+- **Precise Timing**: Switched to `usleep()` for microsecond-precision delays
+- **Enhanced Error Messages**: Improved error messages for missing key bindings, especially for relative navigation commands
+
+### Version 1.0 (2024)
+- Initial release with HID-level event injection
+- Direct track selection support
+- Deepgram streaming integration
+- Adaptive key binding management
 

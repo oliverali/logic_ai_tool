@@ -88,5 +88,19 @@ class ConfigLoader {
     func validateConfig() -> Bool {
         return getDeepgramAPIKey() != nil
     }
+    
+    func getOpenAIAPIKey() -> String? {
+        guard let config = config,
+              let apiKey = config["OpenAIAPIKey"] as? String,
+              apiKey != "YOUR_OPENAI_API_KEY_HERE",
+              !apiKey.isEmpty else {
+            return nil
+        }
+        return apiKey
+    }
+    
+    func validateOpenAIConfig() -> Bool {
+        return getOpenAIAPIKey() != nil
+    }
 }
 

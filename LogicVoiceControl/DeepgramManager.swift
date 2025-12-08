@@ -167,14 +167,125 @@ class DeepgramManager: NSObject, ObservableObject {
     }
     
     private func processFinalTranscript(_ transcript: String) {
-        // Parse commands from transcript
-        if let action = CommandParser.shared.parseCommand(from: transcript) {
-            appState?.setStatus(.processing)
+        guard let appState = appState else { return }
+        
+        // Store transcript for conversation memory
+        appState.lastUserCommand = transcript
+        appState.setStatus(.processing)
+        
+        // Use Unified Intent Engine (architecture: Deepgram → AppState → UnifiedIntentEngine)
+        UnifiedIntentEngine.shared.parseIntent(
+            input: transcript,
+            lastUserCommand: appState.lastUserCommand
+        ) { [weak self] (result: Result<UnifiedIntentResponse, UnifiedIntentFailure>) in
+            guard let self = self, let appState = self.appState else { return }
             
-            // Execute the command
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                LogicController.shared.execute(action, appState: self.appState!)
+            switch result {
+            case .success(let intentResponse):
+                // Store response in AppState
+                appState.setIntentResponse(intentResponse)
+                
+                // Handle based on execution mode and intent
+                if intentResponse.action.intent == "clarify" {
+                    // Clarification needed - already handled in setIntentResponse
+                    appState.setStatus(.idle)
+                } else if intentResponse.action.intent == "manual_only" {
+                    // Manual only - show instructions, never execute
+                    appState.setStatus(.idle)
+                } else if appState.executionMode == .explain {
+                    // Explain mode - show instructions
+                    appState.setStatus(.idle)
+                } else {
+                    // Execute mode - convert to LogicAction and execute
+                    if let action = self.convertIntentToLogicAction(intentResponse) {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                            LogicController.shared.execute(action, appState: appState)
+                        }
+                    } else {
+                        appState.setError("Could not convert intent to action")
+                    }
+                }
+                
+            case .failure(let error):
+                // Handle errors with fallback to regex parser for basic commands
+                switch error {
+                case .apiKeyMissing:
+                    appState.setError("Missing OpenAI API Key. Add it in Config.plist")
+                case .apiUnavailable, .invalidJSON:
+                    // Fallback to regex parser for basic commands
+                    if let action = CommandParser.shared.parseCommand(from: transcript) {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                            LogicController.shared.execute(action, appState: appState)
+                        }
+                    } else {
+                        appState.setError("Could not parse command. Please try again.")
+                    }
+                case .rateLimitExceeded:
+                    appState.setError("API rate limit exceeded. Please try again later.")
+                case .networkError(let message):
+                    appState.setError("Network error: \(message)")
+                }
             }
+        }
+    }
+    
+    /// Converts UnifiedIntentResponse to LogicAction for execution
+    private func convertIntentToLogicAction(_ response: UnifiedIntentResponse) -> LogicAction? {
+        let intent = response.action.intent
+        let parameters = response.action.parameters
+        
+        switch intent {
+        case "play":
+            return .play
+        case "stop":
+            return .stop
+        case "record":
+            return .record
+        case "mute":
+            // Extract track number from parameters or target
+            if let target = response.action.target {
+                let trackStr = target.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
+                if !trackStr.isEmpty, let track = Int(trackStr) {
+                    return .mute(track: track)
+                }
+            }
+            // Fallback: try to extract from parameters
+            if let trackStr = parameters?["track"], let track = Int(trackStr) {
+                return .mute(track: track)
+            }
+            return nil
+        case "solo":
+            if let target = response.action.target {
+                let trackStr = target.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
+                if !trackStr.isEmpty, let track = Int(trackStr) {
+                    return .solo(track: track)
+                }
+            }
+            if let trackStr = parameters?["track"], let track = Int(trackStr) {
+                return .solo(track: track)
+            }
+            return nil
+        case "undo":
+            return .undo
+        case "adjust_volume":
+            return .adjustVolume(parameters: parameters)
+        case "apply_reverb":
+            return .applyReverb(parameters: parameters)
+        case "apply_eq":
+            return .applyEQ(parameters: parameters)
+        case "apply_compression":
+            return .applyCompression(parameters: parameters)
+        case "enhance_transients":
+            return .enhanceTransients(parameters: parameters)
+        case "quantize":
+            return .quantize(parameters: parameters)
+        case "quantize_region":
+            return .quantizeRegion(parameters: parameters)
+        case "clarify", "manual_only":
+            // These are handled separately, should not reach here
+            return nil
+        default:
+            return nil
         }
     }
     

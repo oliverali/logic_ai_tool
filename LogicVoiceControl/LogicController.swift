@@ -29,6 +29,12 @@ class LogicController {
         // Load user's Logic Pro key bindings
         keybindingManager.loadKeybindings()
     }
+    
+    /// Performs startup validation of all required keybindings
+    /// Call this once at app startup to warn about any missing bindings
+    func validateStartupBindings(appState: AppState) {
+        keybindingManager.validateAllRequiredBindings(appState: appState)
+    }
 
     // MARK: - Core HID Event Functions
 
@@ -90,7 +96,14 @@ class LogicController {
 
     /// Sends a HID-level keyboard event with optional modifiers
     /// Enforces modifier safety and window verification before EVERY HID event
-    private func sendHIDKey(_ keyCode: CGKeyCode, modifiers: CGEventFlags = []) {
+    private func sendHIDKey(_ keyCode: CGKeyCode, modifiers: CGEventFlags = [], validationPassed: Bool = true) {
+        print("[HID] Attempting HID send but validation = \(validationPassed)")
+        
+        if !validationPassed {
+            print("[HID] BLOCKED: Validation failed, not sending HID key")
+            return
+        }
+        
         // CRITICAL: Verify window is key before EVERY HID event
         guard verifyLogicProIsKey() else {
             print("ERROR: Logic Pro window is not key, cannot send HID key")
@@ -180,19 +193,40 @@ class LogicController {
     /// Selects a track using relative navigation (Previous/Next Track commands)
     /// Normalizes to Track 1, then navigates to target track
     private func selectTrackRelative(_ targetTrack: Int, appState: AppState) -> Bool {
+        print("[selectTrackRelative] Entering selectTrackRelative for track \(targetTrack)")
+        
         guard targetTrack >= 1 else {
             appState.setError("Invalid track number: \(targetTrack). Track must be 1 or higher.")
             return false
         }
         
+        // Validate required bindings before proceeding
+        print("[selectTrackRelative] Validating prevTrack binding...")
+        let prevTrackValid = keybindingManager.validateRequiredBinding(.prevTrack, appState: appState)
+        print("[selectTrackRelative] prevTrack validation result: \(prevTrackValid)")
+        
+        guard prevTrackValid else {
+            print("[selectTrackRelative] BLOCKED: prevTrack validation failed, returning false immediately")
+            return false
+        }
+        
+        print("[selectTrackRelative] Validating nextTrack binding...")
+        let nextTrackValid = keybindingManager.validateRequiredBinding(.nextTrack, appState: appState)
+        print("[selectTrackRelative] nextTrack validation result: \(nextTrackValid)")
+        
+        guard nextTrackValid else {
+            print("[selectTrackRelative] BLOCKED: nextTrack validation failed, returning false immediately")
+            return false
+        }
+        
         // Get Previous/Next Track bindings (user-defined only, no defaults)
         guard let previousBinding = keybindingManager.getPreviousTrackBinding() else {
-            appState.setError("'Select Previous Track' command is not bound in Logic Pro. Please bind this command in Logic Pro > Key Commands. This command is required for track navigation.")
+            // Validation should have caught this, but double-check
             return false
         }
         
         guard let nextBinding = keybindingManager.getNextTrackBinding() else {
-            appState.setError("'Select Next Track' command is not bound in Logic Pro. Please bind this command in Logic Pro > Key Commands. This command is required for track navigation.")
+            // Validation should have caught this, but double-check
             return false
         }
         
@@ -219,7 +253,7 @@ class LogicController {
             let prevModPrefix = prevModString.isEmpty ? "" : "\(prevModString)+"
             print("  Normalization press \(i)/\(maxNormalizationPresses): \(prevModPrefix)keyCode[\(previousBinding.keyCode)]")
             
-            sendHIDKey(previousBinding.keyCode, modifiers: previousBinding.modifiers)
+            sendHIDKey(previousBinding.keyCode, modifiers: previousBinding.modifiers, validationPassed: true)
             usleep(80_000) // 80ms delay between each press (reliable under load)
         }
         print("Completed normalization to Track 1 (\(maxNormalizationPresses) presses)")
@@ -240,7 +274,7 @@ class LogicController {
                 let nextModPrefix = nextModString.isEmpty ? "" : "\(nextModString)+"
                 print("  Navigation press \(i)/\(nextPresses): \(nextModPrefix)keyCode[\(nextBinding.keyCode)]")
                 
-                sendHIDKey(nextBinding.keyCode, modifiers: nextBinding.modifiers)
+                sendHIDKey(nextBinding.keyCode, modifiers: nextBinding.modifiers, validationPassed: true)
                 usleep(80_000) // 80ms delay between each press (reliable under load)
             }
             print("Completed navigation to track \(targetTrack)")
@@ -274,21 +308,56 @@ class LogicController {
 
     /// Executes mute command for a track using relative navigation
     private func executeMute(track: Int, appState: AppState) {
+        print("[executeMute] Entering executeMute for track \(track)")
+        
+        // Step 0 — Validate ALL bindings required for this action BEFORE any activation
+        print("[executeMute] Step 0: Validating all required bindings (prevTrack, nextTrack, mute)...")
+        
+        guard keybindingManager.validateRequiredBinding(.prevTrack, appState: appState) else {
+            print("[executeMute] BLOCKED: prevTrack validation failed, stopping execution")
+            return
+        }
+        
+        guard keybindingManager.validateRequiredBinding(.nextTrack, appState: appState) else {
+            print("[executeMute] BLOCKED: nextTrack validation failed, stopping execution")
+            return
+        }
+        
+        guard keybindingManager.validateRequiredBinding(.mute, appState: appState) else {
+            print("[executeMute] BLOCKED: mute validation failed, stopping execution")
+            return
+        }
+        
+        print("[executeMute] All validations passed, proceeding with execution")
+        
+        // Step 1 — Focus Logic (only after validation passes)
+        print("[executeMute] Step 1: Focusing Logic Pro...")
         focusLogic()
         
-        // Pre-flight modifier flush
+        // Step 2 — Pre-flight modifier flush
+        print("[executeMute] Step 2: Pre-flight modifier flush...")
         guard preFlightModifierFlush() else {
             appState.setError("Logic Pro is not focused. Please ensure Logic Pro is the frontmost application.")
             return
         }
         
-        // Navigate to track using relative navigation
-        guard selectTrackRelative(track, appState: appState) else { return }
+        // Step 3 — Navigate to track using relative navigation
+        print("[executeMute] Step 3: Navigating to track \(track)...")
+        guard selectTrackRelative(track, appState: appState) else {
+            print("[executeMute] BLOCKED: selectTrackRelative failed")
+            return
+        }
+        
+        // Step 4 — Validate mute binding again (safety check)
+        print("[executeMute] Step 4: Safety validation of mute binding...")
+        guard keybindingManager.validateRequiredBinding(.mute, appState: appState) else {
+            print("[executeMute] BLOCKED: mute validation failed in safety check")
+            return
+        }
 
         // Get mute binding
         guard let muteBinding = keybindingManager.getMuteBinding() else {
-            let commandName = keybindingManager.getCommandName(for: "mute")
-            appState.setError("Your \(commandName) shortcut is not mapped in Logic Pro. Voice control requires this command to have a keybinding.")
+            // Validation should have caught this, but double-check
             return
         }
 
@@ -312,7 +381,8 @@ class LogicController {
             return
         }
         
-        sendHIDKey(muteBinding.keyCode, modifiers: muteBinding.modifiers)
+        print("[executeMute] Step 5: Sending mute HID key...")
+        sendHIDKey(muteBinding.keyCode, modifiers: muteBinding.modifiers, validationPassed: true)
         
         // Post-mute modifier flush
         releaseAllModifiers()
@@ -322,21 +392,56 @@ class LogicController {
 
     /// Executes solo command for a track using relative navigation
     private func executeSolo(track: Int, appState: AppState) {
+        print("[executeSolo] Entering executeSolo for track \(track)")
+        
+        // Step 0 — Validate ALL bindings required for this action BEFORE any activation
+        print("[executeSolo] Step 0: Validating all required bindings (prevTrack, nextTrack, solo)...")
+        
+        guard keybindingManager.validateRequiredBinding(.prevTrack, appState: appState) else {
+            print("[executeSolo] BLOCKED: prevTrack validation failed, stopping execution")
+            return
+        }
+        
+        guard keybindingManager.validateRequiredBinding(.nextTrack, appState: appState) else {
+            print("[executeSolo] BLOCKED: nextTrack validation failed, stopping execution")
+            return
+        }
+        
+        guard keybindingManager.validateRequiredBinding(.solo, appState: appState) else {
+            print("[executeSolo] BLOCKED: solo validation failed, stopping execution")
+            return
+        }
+        
+        print("[executeSolo] All validations passed, proceeding with execution")
+        
+        // Step 1 — Focus Logic (only after validation passes)
+        print("[executeSolo] Step 1: Focusing Logic Pro...")
         focusLogic()
         
-        // Pre-flight modifier flush
+        // Step 2 — Pre-flight modifier flush
+        print("[executeSolo] Step 2: Pre-flight modifier flush...")
         guard preFlightModifierFlush() else {
             appState.setError("Logic Pro is not focused. Please ensure Logic Pro is the frontmost application.")
             return
         }
         
-        // Navigate to track using relative navigation
-        guard selectTrackRelative(track, appState: appState) else { return }
+        // Step 3 — Navigate to track using relative navigation
+        print("[executeSolo] Step 3: Navigating to track \(track)...")
+        guard selectTrackRelative(track, appState: appState) else {
+            print("[executeSolo] BLOCKED: selectTrackRelative failed")
+            return
+        }
+        
+        // Step 4 — Validate solo binding again (safety check)
+        print("[executeSolo] Step 4: Safety validation of solo binding...")
+        guard keybindingManager.validateRequiredBinding(.solo, appState: appState) else {
+            print("[executeSolo] BLOCKED: solo validation failed in safety check")
+            return
+        }
 
         // Get solo binding
         guard let soloBinding = keybindingManager.getSoloBinding() else {
-            let commandName = keybindingManager.getCommandName(for: "solo")
-            appState.setError("Your \(commandName) shortcut is not mapped in Logic Pro. Voice control requires this command to have a keybinding.")
+            // Validation should have caught this, but double-check
             return
         }
 
@@ -360,7 +465,8 @@ class LogicController {
             return
         }
         
-        sendHIDKey(soloBinding.keyCode, modifiers: soloBinding.modifiers)
+        print("[executeSolo] Step 5: Sending solo HID key...")
+        sendHIDKey(soloBinding.keyCode, modifiers: soloBinding.modifiers, validationPassed: true)
         
         // Post-solo modifier flush
         releaseAllModifiers()
@@ -371,6 +477,8 @@ class LogicController {
     // MARK: - Action Execution
 
     func execute(_ action: LogicAction, appState: AppState) {
+        print("[execute] Entering execute() for action: \(action)")
+        
         appState.setStatus(.executing)
         
         // Verify Logic Pro is running before executing
@@ -383,34 +491,54 @@ class LogicController {
         if !verifyPermissions() {
             print("WARNING: Permissions may be missing. Please check System Settings > Privacy & Security > Accessibility and Input Monitoring")
         }
-
+        
+        // Validate required bindings BEFORE switch statement and BEFORE any activation
+        print("[execute] Pre-switch validation: Checking required bindings for action...")
+        
         switch action {
         case .play, .stop:
             // Play and Stop use the same binding (Logic Pro toggles)
-            print("Executing play/stop command")
+            print("[execute] Action: play/stop")
+            
+            // Validate required play binding BEFORE activation
+            guard keybindingManager.validateRequiredBinding(.play, appState: appState) else {
+                print("[execute] BLOCKED: play binding validation failed")
+                return
+            }
+            
+            print("[execute] Validation passed, focusing Logic Pro...")
             focusLogic()
+            
             guard let binding = keybindingManager.getPlayBinding() else {
-                let name = keybindingManager.getCommandName(for: "play")
-                appState.setError("Your \(name) shortcut is not mapped in Logic Pro. Voice control requires this command to have a keybinding.")
+                print("[execute] ERROR: getPlayBinding returned nil after validation passed")
                 return
             }
             if keybindingManager.isBindingMissing(for: "play") {
                 print("Using default keybind for: play/stop")
             }
             print("Sending play/stop key: keyCode=\(binding.keyCode), modifiers=\(binding.modifiers.rawValue)")
-            sendHIDKey(binding.keyCode, modifiers: binding.modifiers)
+            sendHIDKey(binding.keyCode, modifiers: binding.modifiers, validationPassed: true)
 
         case .record:
+            print("[execute] Action: record")
+            
+            // Validate required record binding BEFORE activation
+            guard keybindingManager.validateRequiredBinding(.record, appState: appState) else {
+                print("[execute] BLOCKED: record binding validation failed")
+                return
+            }
+            
+            print("[execute] Validation passed, focusing Logic Pro...")
             focusLogic()
+            
             guard let binding = keybindingManager.getRecordBinding() else {
-                let name = keybindingManager.getCommandName(for: "record")
-                appState.setError("Your \(name) shortcut is not mapped in Logic Pro. Voice control requires this command to have a keybinding.")
+                print("[execute] ERROR: getRecordBinding returned nil after validation passed")
                 return
             }
             if keybindingManager.isBindingMissing(for: "record") {
                 print("Using default keybind for: record")
             }
-            sendHIDKey(binding.keyCode, modifiers: binding.modifiers)
+            sendHIDKey(binding.keyCode, modifiers: binding.modifiers, validationPassed: true)
 
         case .mute(let track), .unmute(let track):
             // Mute and Unmute use the same binding (Logic Pro toggles)
@@ -421,24 +549,98 @@ class LogicController {
             executeSolo(track: track, appState: appState)
 
         case .setVolume(let track, _):
-            // Volume control would require more complex UI scripting
-            // For now, just select the track using relative navigation
+            print("[execute] Action: setVolume")
+            
+            // Validate required bindings BEFORE activation
+            guard keybindingManager.validateRequiredBinding(.prevTrack, appState: appState) else {
+                print("[execute] BLOCKED: prevTrack binding validation failed")
+                return
+            }
+            
+            guard keybindingManager.validateRequiredBinding(.nextTrack, appState: appState) else {
+                print("[execute] BLOCKED: nextTrack binding validation failed")
+                return
+            }
+            
+            print("[execute] Validation passed, focusing Logic Pro...")
             focusLogic()
             guard selectTrackRelative(track, appState: appState) else { return }
             appState.setError("Volume control not yet implemented via keyboard shortcuts")
             return
 
         case .undo:
+            print("[execute] Action: undo")
+            
+            // Validate required undo binding BEFORE activation
+            guard keybindingManager.validateRequiredBinding(.undo, appState: appState) else {
+                print("[execute] BLOCKED: undo binding validation failed")
+                return
+            }
+            
+            print("[execute] Validation passed, focusing Logic Pro...")
             focusLogic()
+            
             guard let binding = keybindingManager.getUndoBinding() else {
-                let name = keybindingManager.getCommandName(for: "undo")
-                appState.setError("Your \(name) shortcut is not mapped in Logic Pro. Voice control requires this command to have a keybinding.")
+                print("[execute] ERROR: getUndoBinding returned nil after validation passed")
                 return
             }
             if keybindingManager.isBindingMissing(for: "undo") {
                 print("Using default keybind for: undo")
             }
-            sendHIDKey(binding.keyCode, modifiers: binding.modifiers)
+            sendHIDKey(binding.keyCode, modifiers: binding.modifiers, validationPassed: true)
+            
+        case .applyReverb(let parameters):
+            print("[execute] Action: applyReverb")
+            // NYI: Not yet implemented
+            appState.setError("Reverb application is not yet implemented. Showing instructions instead.")
+            if let instructions = appState.currentInstructions {
+                // Instructions already set by UnifiedIntentEngine
+            }
+            return
+            
+        case .applyEQ(let parameters):
+            print("[execute] Action: applyEQ")
+            // NYI: Not yet implemented
+            appState.setError("EQ application is not yet implemented. Showing instructions instead.")
+            return
+            
+        case .applyCompression(let parameters):
+            print("[execute] Action: applyCompression")
+            // NYI: Not yet implemented
+            appState.setError("Compression application is not yet implemented. Showing instructions instead.")
+            return
+            
+        case .enhanceTransients(let parameters):
+            print("[execute] Action: enhanceTransients")
+            // NYI: Not yet implemented
+            appState.setError("Transient enhancement is not yet implemented. Showing instructions instead.")
+            return
+            
+        case .quantize(let parameters), .quantizeRegion(let parameters):
+            print("[execute] Action: quantize")
+            // NYI: Not yet implemented
+            appState.setError("Quantization is not yet implemented. Showing instructions instead.")
+            return
+            
+        case .adjustVolume(let parameters):
+            print("[execute] Action: adjustVolume")
+            // NYI: Not yet implemented (different from setVolume which uses track numbers)
+            appState.setError("Volume adjustment is not yet implemented. Showing instructions instead.")
+            return
+            
+        case .clarify:
+            print("[execute] Action: clarify")
+            // Clarification is handled in AppState, should not reach here
+            appState.setStatus(.idle)
+            return
+            
+        case .manualOnly:
+            print("[execute] Action: manualOnly")
+            // NEVER send HID events
+            // NEVER attempt execution
+            // Instructions already set by UnifiedIntentEngine
+            appState.setStatus(.idle)
+            return
         }
 
         // Mark action as successful

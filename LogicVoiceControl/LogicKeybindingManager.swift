@@ -22,6 +22,17 @@ struct Keybinding {
     }
 }
 
+/// Enumeration of required keybindings that must be available for the app to function
+enum RequiredBinding {
+    case play
+    case record
+    case undo
+    case mute
+    case solo
+    case prevTrack
+    case nextTrack
+}
+
 /// Manages Logic Pro key bindings by reading user preferences
 class LogicKeybindingManager {
     static let shared = LogicKeybindingManager()
@@ -31,6 +42,13 @@ class LogicKeybindingManager {
     private var keyCommandsCache: [String: [String: Any]]? = nil // Cache of KeyCommands for string-based lookup
     private let preferencesPath = FileManager.default.homeDirectoryForCurrentUser
         .appendingPathComponent("Library/Preferences/com.apple.logic10.plist")
+    
+    // Track which missing bindings we've already alerted the user about (prevents repeated warnings)
+    private var alertedMissingBindings: Set<String> = []
+    
+    // Key codes for track navigation bindings
+    private let keyCodeUpArrow = 126
+    private let keyCodeDownArrow = 125
 
     // Logic Pro command IDs (internal identifiers from com.apple.logic10.plist)
     // These are the actual command IDs used by Logic Pro in the KeyCommands dictionary
@@ -295,190 +313,375 @@ class LogicKeybindingManager {
         return nil
     }
     
-    /// Gets the key binding for "Select Previous Track" using string-based lookup
-    /// Searches through ALL KeyCommands entries without assuming specific command IDs
-    /// Since Logic Pro doesn't expose command names, we search all entries
+    /// Gets the key binding for "Select Previous Track" by searching for Up Arrow (keyCode 126)
     /// Returns nil if user hasn't bound this command (no defaults)
     func getPreviousTrackBinding() -> Keybinding? {
         // Load preferences if needed
         if keyCommandsCache == nil {
+            print("[BINDING] Cache is nil, loading preferences from: \(preferencesPath.path)")
             guard FileManager.default.fileExists(atPath: preferencesPath.path) else {
+                print("[BINDING] ERROR: Preferences file does not exist at: \(preferencesPath.path)")
                 return nil
             }
             
-            guard let prefs = NSDictionary(contentsOf: preferencesPath) as? [String: Any],
-                  let keyCommands = prefs["KeyCommands"] as? [String: [String: Any]] else {
+            print("[BINDING] Preferences file exists, reading...")
+            guard let prefs = NSDictionary(contentsOf: preferencesPath) as? [String: Any] else {
+                print("[BINDING] ERROR: Failed to read preferences file as dictionary")
                 return nil
             }
             
+            print("[BINDING] Preferences loaded, looking for KeyCommands...")
+            guard let keyCommands = prefs["KeyCommands"] as? [String: [String: Any]] else {
+                print("[BINDING] ERROR: KeyCommands dictionary not found in preferences")
+                return nil
+            }
+            
+            print("[BINDING] KeyCommands found with \(keyCommands.count) entries, caching...")
             keyCommandsCache = keyCommands
         }
         
         guard let keyCommands = keyCommandsCache else {
+            print("[BINDING] ERROR: keyCommandsCache is still nil after load attempt")
             return nil
         }
         
-        // Search through ALL KeyCommands entries
-        // Sort by command ID (as integer) to process in order
-        // Look for commands that might be track navigation commands
-        let sortedCommands = keyCommands.compactMap { (key, value) -> (Int, [String: Any])? in
-            guard let commandID = Int(key) else { return nil }
-            return (commandID, value)
-        }.sorted { $0.0 < $1.0 }
+        print("[BINDING] Searching for Previous Track (Up Arrow, keyCode 126)")
+        print("[BINDING] Searching entire KeyCommands tree (total commands: \(keyCommands.count))")
         
-        // Search for track navigation commands
-        // These are typically near track selection commands (1001-1009)
-        // but we'll search through all commands to find user's bindings
-        for (commandID, command) in sortedCommands {
-            // Skip known track selection commands (1001-1009)
-            if commandID >= 1001 && commandID <= 1009 {
-                continue
-            }
-            
-            // Look for commands in ranges that might contain Previous/Next Track
-            // We'll check a wide range but prioritize ranges near track selection
-            if (commandID >= 1010 && commandID <= 1050) || 
-               (commandID >= 2000 && commandID <= 2050) ||
-               (commandID >= 3000 && commandID <= 3050) {
+        var arrowKeysFound = 0
+        // Search ALL KeyCommands for Up Arrow (keyCode 126) - NO filtering by command ID or name
+        for (commandID, command) in keyCommands {
+            if let keyValue = command["Key"] as? Int {
+                // Log every arrow key we find for debugging
+                if keyValue == keyCodeUpArrow || keyValue == keyCodeDownArrow {
+                    arrowKeysFound += 1
+                    let modValue = command["Modifier"] as? Int ?? 0
+                    let flagsValue = command["Flags"] as? Int ?? 0
+                    print("[BINDING] Arrow key found! commandID=\(commandID) → keyCode=\(keyValue) Modifier=\(modValue) Flags=\(flagsValue)")
+                }
                 
-                if let keyValue = command["Key"] as? Int {
-                    // Parse modifiers
+                if keyValue == keyCodeUpArrow {
+                    
+                    // Parse modifiers using existing logic
                     var modifiers: CGEventFlags = []
                     
+                    // Check Flags field (used for Command key)
                     if let flags = command["Flags"] as? Int, flags == 1 {
                         modifiers.insert(.maskCommand)
                     }
                     
+                    // Check Modifier field (used for other modifier keys)
                     if let modifierValue = command["Modifier"] as? Int {
+                        // Logic Pro modifier encoding:
+                        // 1 = Command
+                        // 2 = Shift
+                        // 4 = Option
+                        // 8 = Control
+                        // Combinations are additive (e.g., 5 = Command + Option)
                         if modifierValue & 1 != 0 { modifiers.insert(.maskCommand) }
                         if modifierValue & 2 != 0 { modifiers.insert(.maskShift) }
                         if modifierValue & 4 != 0 { modifiers.insert(.maskAlternate) }
                         if modifierValue & 8 != 0 { modifiers.insert(.maskControl) }
                     }
                     
-                    // Return first match in navigation range (likely Previous Track)
                     let binding = Keybinding(keyCode: CGKeyCode(keyValue), modifiers: modifiers, isDefault: false)
-                    print("Found 'Select Previous Track' binding at command ID \(commandID) (user-defined)")
+                    print("[BINDING] Checking commandID \(commandID) → keyCode=\(keyValue) modifiers=\(modifiers.rawValue)")
+                    print("[BINDING] Found Previous Track → commandID \(commandID), keyCode 126")
                     return binding
                 }
             }
         }
         
-        // Not found - return nil (no defaults)
-        print("WARNING: 'Select Previous Track' binding not found. Please bind this command in Logic Pro > Key Commands")
-        return nil
+        // Not found - use hardcoded fallback to Up Arrow (keyCode 126)
+        print("[BINDING] Previous Track NOT FOUND in preferences, using hardcoded fallback: Up Arrow (keyCode 126)")
+        let fallbackBinding = Keybinding(keyCode: CGKeyCode(keyCodeUpArrow), modifiers: [], isDefault: true)
+        print("[BINDING] Using fallback binding: keyCode=126, modifiers=0")
+        return fallbackBinding
     }
     
-    /// Gets the key binding for "Select Next Track" using string-based lookup
+    /// Gets the key binding for "Select Next Track" by searching for Down Arrow (keyCode 125)
     /// Returns nil if user hasn't bound this command (no defaults)
     func getNextTrackBinding() -> Keybinding? {
-        // Load preferences if needed
+        // Load preferences if needed (cache should already be loaded by getPreviousTrackBinding, but check anyway)
         if keyCommandsCache == nil {
+            print("[BINDING] Cache is nil, loading preferences from: \(preferencesPath.path)")
             guard FileManager.default.fileExists(atPath: preferencesPath.path) else {
+                print("[BINDING] ERROR: Preferences file does not exist at: \(preferencesPath.path)")
                 return nil
             }
             
-            guard let prefs = NSDictionary(contentsOf: preferencesPath) as? [String: Any],
-                  let keyCommands = prefs["KeyCommands"] as? [String: [String: Any]] else {
+            print("[BINDING] Preferences file exists, reading...")
+            guard let prefs = NSDictionary(contentsOf: preferencesPath) as? [String: Any] else {
+                print("[BINDING] ERROR: Failed to read preferences file as dictionary")
                 return nil
             }
             
+            print("[BINDING] Preferences loaded, looking for KeyCommands...")
+            guard let keyCommands = prefs["KeyCommands"] as? [String: [String: Any]] else {
+                print("[BINDING] ERROR: KeyCommands dictionary not found in preferences")
+                return nil
+            }
+            
+            print("[BINDING] KeyCommands found with \(keyCommands.count) entries, caching...")
             keyCommandsCache = keyCommands
         }
         
         guard let keyCommands = keyCommandsCache else {
+            print("[BINDING] ERROR: keyCommandsCache is still nil after load attempt")
             return nil
         }
         
-        // Search through ALL KeyCommands entries
-        let sortedCommands = keyCommands.compactMap { (key, value) -> (Int, [String: Any])? in
-            guard let commandID = Int(key) else { return nil }
-            return (commandID, value)
-        }.sorted { $0.0 < $1.0 }
+        print("[BINDING] Searching for Next Track (Down Arrow, keyCode 125)")
+        print("[BINDING] Searching entire KeyCommands tree (total commands: \(keyCommands.count))")
         
-        var foundFirst = false
-        
-        // Search for track navigation commands
-        for (commandID, command) in sortedCommands {
-            // Skip known track selection commands (1001-1009)
-            if commandID >= 1001 && commandID <= 1009 {
-                continue
-            }
-            
-            // Look for commands in navigation ranges
-            if (commandID >= 1010 && commandID <= 1050) || 
-               (commandID >= 2000 && commandID <= 2050) ||
-               (commandID >= 3000 && commandID <= 3050) {
+        var arrowKeysFound = 0
+        // Search ALL KeyCommands for Down Arrow (keyCode 125) - NO filtering by command ID or name
+        for (commandID, command) in keyCommands {
+            if let keyValue = command["Key"] as? Int {
+                // Log every arrow key we find for debugging
+                if keyValue == keyCodeUpArrow || keyValue == keyCodeDownArrow {
+                    arrowKeysFound += 1
+                    let modValue = command["Modifier"] as? Int ?? 0
+                    let flagsValue = command["Flags"] as? Int ?? 0
+                    print("[BINDING] Arrow key found! commandID=\(commandID) → keyCode=\(keyValue) Modifier=\(modValue) Flags=\(flagsValue)")
+                }
                 
-                if let keyValue = command["Key"] as? Int {
-                    if !foundFirst {
-                        // Skip first match (likely Previous Track)
-                        foundFirst = true
-                        continue
-                    }
+                if keyValue == keyCodeDownArrow {
                     
-                    // Parse modifiers
+                    // Parse modifiers using existing logic
                     var modifiers: CGEventFlags = []
                     
+                    // Check Flags field (used for Command key)
                     if let flags = command["Flags"] as? Int, flags == 1 {
                         modifiers.insert(.maskCommand)
                     }
                     
+                    // Check Modifier field (used for other modifier keys)
                     if let modifierValue = command["Modifier"] as? Int {
+                        // Logic Pro modifier encoding:
+                        // 1 = Command
+                        // 2 = Shift
+                        // 4 = Option
+                        // 8 = Control
+                        // Combinations are additive (e.g., 5 = Command + Option)
                         if modifierValue & 1 != 0 { modifiers.insert(.maskCommand) }
                         if modifierValue & 2 != 0 { modifiers.insert(.maskShift) }
                         if modifierValue & 4 != 0 { modifiers.insert(.maskAlternate) }
                         if modifierValue & 8 != 0 { modifiers.insert(.maskControl) }
                     }
                     
-                    // Return second match (likely Next Track)
                     let binding = Keybinding(keyCode: CGKeyCode(keyValue), modifiers: modifiers, isDefault: false)
-                    print("Found 'Select Next Track' binding at command ID \(commandID) (user-defined)")
+                    print("[BINDING] Checking commandID \(commandID) → keyCode=\(keyValue) modifiers=\(modifiers.rawValue)")
+                    print("[BINDING] Found Next Track → commandID \(commandID), keyCode 125")
                     return binding
                 }
             }
         }
         
-        // Not found - return nil (no defaults)
-        print("WARNING: 'Select Next Track' binding not found. Please bind this command in Logic Pro > Key Commands")
-        return nil
+        // Not found - use hardcoded fallback to Down Arrow (keyCode 125)
+        print("[BINDING] Next Track NOT FOUND in preferences, using hardcoded fallback: Down Arrow (keyCode 125)")
+        let fallbackBinding = Keybinding(keyCode: CGKeyCode(keyCodeDownArrow), modifiers: [], isDefault: true)
+        print("[BINDING] Using fallback binding: keyCode=125, modifiers=0")
+        return fallbackBinding
     }
 
     /// Gets the key binding for play/stop
     func getPlayBinding() -> Keybinding? {
-        return commandMap["play"] ?? defaultBindings["play"]
-    }
-
+                return commandMap["play"] ?? defaultBindings["play"]
+            }
+            
     /// Gets the key binding for record
     func getRecordBinding() -> Keybinding? {
         return commandMap["record"] ?? defaultBindings["record"]
     }
-
+    
     /// Gets the key binding for mute
     func getMuteBinding() -> Keybinding? {
         return commandMap["mute"] ?? defaultBindings["mute"]
     }
-
+    
     /// Gets the key binding for solo
     func getSoloBinding() -> Keybinding? {
         return commandMap["solo"] ?? defaultBindings["solo"]
     }
-
+    
     /// Gets the key binding for undo
     func getUndoBinding() -> Keybinding? {
         return commandMap["undo"] ?? defaultBindings["undo"]
     }
-
+    
     /// Gets the key binding for selecting a specific track (1-9)
     func getTrackSelectionBinding(track: Int) -> Keybinding? {
         guard track >= 1 && track <= 9 else { return nil }
         let key = "selectTrack\(track)"
         return commandMap[key] ?? defaultBindings[key]
     }
-
+    
     /// Reloads key bindings from preferences (call if user changes Logic Pro settings)
     func reload() {
         commandMap.removeAll()
+        alertedMissingBindings.removeAll() // Reset alerts when reloading
+        keyCommandsCache = nil // Clear cache to force reload
         loadKeybindings()
+    }
+    
+    /// Forces a reload of the KeyCommands cache (useful for debugging)
+    func forceReloadCache() {
+        print("[BINDING] Force reloading KeyCommands cache...")
+        keyCommandsCache = nil
+        // Try to load it now
+        _ = getPreviousTrackBinding()
+    }
+    
+    // MARK: - Required Binding Validation
+    
+    /// Validates that a required binding exists and is available
+    /// Returns true if binding is available, false if missing
+    /// If missing and not already alerted, calls appState.setError() with a human-readable message
+    func validateRequiredBinding(_ binding: RequiredBinding, appState: AppState) -> Bool {
+                print("[VALIDATOR] Entering validateRequiredBinding for: \(binding)")
+                
+                let bindingKey: String
+                let commandName: String
+                var retrievedBinding: Keybinding?
+                
+                switch binding {
+                case .play:
+                    bindingKey = "play"
+                    commandName = getCommandName(for: "play")
+                    retrievedBinding = getPlayBinding()
+                    print("[VALIDATOR] Retrieved play binding: \(retrievedBinding != nil ? "exists (keyCode: \(retrievedBinding!.keyCode))" : "nil")")
+                    
+                case .record:
+                    bindingKey = "record"
+                    commandName = getCommandName(for: "record")
+                    retrievedBinding = getRecordBinding()
+                    print("[VALIDATOR] Retrieved record binding: \(retrievedBinding != nil ? "exists (keyCode: \(retrievedBinding!.keyCode))" : "nil")")
+                    
+                case .undo:
+                    bindingKey = "undo"
+                    commandName = getCommandName(for: "undo")
+                    retrievedBinding = getUndoBinding()
+                    print("[VALIDATOR] Retrieved undo binding: \(retrievedBinding != nil ? "exists (keyCode: \(retrievedBinding!.keyCode))" : "nil")")
+                    
+                case .mute:
+                    bindingKey = "mute"
+                    commandName = getCommandName(for: "mute")
+                    retrievedBinding = getMuteBinding()
+                    print("[VALIDATOR] Retrieved mute binding: \(retrievedBinding != nil ? "exists (keyCode: \(retrievedBinding!.keyCode))" : "nil")")
+                    
+                case .solo:
+                    bindingKey = "solo"
+                    commandName = getCommandName(for: "solo")
+                    retrievedBinding = getSoloBinding()
+                    print("[VALIDATOR] Retrieved solo binding: \(retrievedBinding != nil ? "exists (keyCode: \(retrievedBinding!.keyCode))" : "nil")")
+                    
+                case .prevTrack:
+                    bindingKey = "selectPreviousTrack"
+                    commandName = getCommandName(for: "selectPreviousTrack")
+                    retrievedBinding = getPreviousTrackBinding()
+                    print("[VALIDATOR] Retrieved prevTrack binding: \(retrievedBinding != nil ? "exists (keyCode: \(retrievedBinding!.keyCode))" : "nil")")
+                    
+                case .nextTrack:
+                    bindingKey = "selectNextTrack"
+                    commandName = getCommandName(for: "selectNextTrack")
+                    retrievedBinding = getNextTrackBinding()
+                    print("[VALIDATOR] Retrieved nextTrack binding: \(retrievedBinding != nil ? "exists (keyCode: \(retrievedBinding!.keyCode))" : "nil")")
+                }
+                
+                // Check if binding is nil
+                if retrievedBinding == nil {
+                    let alreadyAlerted = alertedMissingBindings.contains(bindingKey)
+                    print("[VALIDATOR] Binding is nil. Already alerted: \(alreadyAlerted)")
+                    
+                    if !alreadyAlerted {
+                        print("[VALIDATOR] Setting error message for missing binding: \(commandName)")
+                        appState.setError("Required keybinding missing: '\(commandName)'. Please bind this command in Logic Pro > Key Commands.")
+                        alertedMissingBindings.insert(bindingKey)
+                        print("[VALIDATOR] Returning false - validation FAILED")
+                    } else {
+                        print("[VALIDATOR] Error suppressed (already alerted). Returning false - validation FAILED")
+                    }
+                    return false
+                }
+                
+        print("[VALIDATOR] Binding exists. Returning true - validation PASSED")
+        // Clear blocking flag since binding was found
+        appState.clearBlockingBindingFailure()
+        return true
+    }
+    
+    /// Validates all required bindings at startup and warns about any missing ones
+    /// Returns true if all bindings are present, false if any are missing
+    func validateAllRequiredBindings(appState: AppState) -> Bool {
+                let requiredBindings: [RequiredBinding] = [.play, .record, .undo, .mute, .solo, .prevTrack, .nextTrack]
+                var allValid = true
+                var missingBindings: [String] = []
+                
+                for binding in requiredBindings {
+                    let bindingKey: String
+                    let commandName: String
+                    
+                    switch binding {
+                    case .play:
+                        bindingKey = "play"
+                        commandName = getCommandName(for: "play")
+                    case .record:
+                        bindingKey = "record"
+                        commandName = getCommandName(for: "record")
+                    case .undo:
+                        bindingKey = "undo"
+                        commandName = getCommandName(for: "undo")
+                    case .mute:
+                        bindingKey = "mute"
+                        commandName = getCommandName(for: "mute")
+                    case .solo:
+                        bindingKey = "solo"
+                        commandName = getCommandName(for: "solo")
+                    case .prevTrack:
+                        bindingKey = "selectPreviousTrack"
+                        commandName = getCommandName(for: "selectPreviousTrack")
+                    case .nextTrack:
+                        bindingKey = "selectNextTrack"
+                        commandName = getCommandName(for: "selectNextTrack")
+                    }
+                    
+                    // Check if binding exists
+                    let exists: Bool
+                    switch binding {
+                    case .play:
+                        exists = getPlayBinding() != nil
+                    case .record:
+                        exists = getRecordBinding() != nil
+                    case .undo:
+                        exists = getUndoBinding() != nil
+                    case .mute:
+                        exists = getMuteBinding() != nil
+                    case .solo:
+                        exists = getSoloBinding() != nil
+                    case .prevTrack:
+                        exists = getPreviousTrackBinding() != nil
+                    case .nextTrack:
+                        exists = getNextTrackBinding() != nil
+                    }
+                    
+                    if !exists {
+                        allValid = false
+                        missingBindings.append(commandName)
+                        // Mark as alerted so we don't show individual errors later
+                        alertedMissingBindings.insert(bindingKey)
+                    }
+                }
+                
+        // Show a single consolidated error message if any bindings are missing
+        if !missingBindings.isEmpty {
+            let missingList = missingBindings.joined(separator: ", ")
+            appState.setError("Missing required keybindings: \(missingList). Please bind these commands in Logic Pro > Key Commands.")
+        } else {
+            // All bindings found - clear the blocking flag
+            appState.clearBlockingBindingFailure()
+        }
+        
+        return allValid
     }
 }

@@ -17,6 +17,17 @@ enum LogicAction: Equatable {
     case unsolo(track: Int)
     case setVolume(track: Int, level: Float)
     case undo
+    
+    // New intents from Unified Intent Engine
+    case applyReverb(parameters: [String: String]?)
+    case applyEQ(parameters: [String: String]?)
+    case applyCompression(parameters: [String: String]?)
+    case enhanceTransients(parameters: [String: String]?)
+    case quantize(parameters: [String: String]?)
+    case quantizeRegion(parameters: [String: String]?)
+    case adjustVolume(parameters: [String: String]?)
+    case clarify
+    case manualOnly
 
     var description: String {
         switch self {
@@ -38,6 +49,24 @@ enum LogicAction: Equatable {
             return "Set Volume Track \(track) to \(level)"
         case .undo:
             return "Undo"
+        case .applyReverb:
+            return "Apply Reverb"
+        case .applyEQ:
+            return "Apply EQ"
+        case .applyCompression:
+            return "Apply Compression"
+        case .enhanceTransients:
+            return "Enhance Transients"
+        case .quantize:
+            return "Quantize"
+        case .quantizeRegion:
+            return "Quantize Region"
+        case .adjustVolume:
+            return "Adjust Volume"
+        case .clarify:
+            return "Clarification Needed"
+        case .manualOnly:
+            return "Manual Only"
         }
     }
 }

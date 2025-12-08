@@ -21,6 +21,11 @@ enum InputMode {
     case typed
 }
 
+enum ExecutionMode {
+    case execute  // Execute actions in Logic Pro
+    case explain  // Show step-by-step instructions
+}
+
 class AppState: ObservableObject {
     @Published var isListening: Bool = false
     @Published var currentTranscript: String = ""
@@ -30,6 +35,16 @@ class AppState: ObservableObject {
     @Published var canUndo: Bool = false
     @Published var inputMode: InputMode = .voice
     @Published var typedInput: String = ""
+    
+    // Tracks if a required binding failure has occurred (blocks execution)
+    @Published var hasBlockingBindingFailure: Bool = false
+    
+    // Unified Intent Engine state
+    @Published var executionMode: ExecutionMode = .execute
+    @Published var currentInstructions: String? = nil
+    @Published var clarificationQuestion: String? = nil
+    @Published var lastUserCommand: String? = nil
+    @Published var currentIntentResponse: UnifiedIntentResponse? = nil
     
     func updateTranscript(_ text: String) {
         DispatchQueue.main.async {
@@ -50,6 +65,16 @@ class AppState: ObservableObject {
         DispatchQueue.main.async {
             self.systemStatus = .error
             self.errorMessage = message
+            // Only set blocking flag for actual missing keybinding errors (not all errors)
+            if message.contains("Required keybinding missing") || message.contains("Missing required keybindings") {
+                self.hasBlockingBindingFailure = true
+            }
+        }
+    }
+    
+    func clearBlockingBindingFailure() {
+        DispatchQueue.main.async {
+            self.hasBlockingBindingFailure = false
         }
     }
     
@@ -72,8 +97,36 @@ class AppState: ObservableObject {
     func clearError() {
         DispatchQueue.main.async {
             self.errorMessage = nil
+            self.hasBlockingBindingFailure = false
             if self.systemStatus == .error {
                 self.systemStatus = .idle
+            }
+        }
+    }
+    
+    func toggleExecutionMode() {
+        DispatchQueue.main.async {
+            self.executionMode = self.executionMode == .execute ? .explain : .execute
+        }
+    }
+    
+    func clearClarificationState() {
+        DispatchQueue.main.async {
+            self.clarificationQuestion = nil
+        }
+    }
+    
+    func setIntentResponse(_ response: UnifiedIntentResponse) {
+        DispatchQueue.main.async {
+            self.currentIntentResponse = response
+            
+            // Handle clarification intent
+            if response.action.intent == "clarify" {
+                self.clarificationQuestion = response.instructions
+                self.currentInstructions = nil
+            } else {
+                self.clarificationQuestion = nil
+                self.currentInstructions = response.instructions
             }
         }
     }
