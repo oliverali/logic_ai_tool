@@ -2,7 +2,7 @@
 //  ContentView.swift
 //  LogicVoiceControl
 //
-//  SwiftUI interface for the Logic Pro voice control app
+//  Premium DAW plugin-style UI redesign
 //
 
 import SwiftUI
@@ -12,302 +12,43 @@ struct ContentView: View {
     @StateObject private var appState = AppState()
     @FocusState private var isTextFieldFocused: Bool
     @State private var typedInput: String = ""
+    @State private var inputModeIndex: Int = 0
+    @State private var executionModeIndex: Int = 0
+    @Namespace private var cardNamespace
+    
     private let deepgramManager = DeepgramManager.shared
     private let logicController = LogicController.shared
     
     var body: some View {
-        VStack(spacing: 20) {
-            // Header
-            Text("Logic Pro Voice Control")
-                .font(.largeTitle)
-                .fontWeight(.bold)
-                .padding(.top)
+        ZStack {
+            // Background gradient
+            LinearGradient.pluginBackground
+                .ignoresSafeArea()
             
-            // Input mode toggle
-            HStack {
-                Text("Input Mode:")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+            VStack(spacing: 0) {
+                // Top Bar (Plugin Header)
+                pluginHeader
                 
-                Picker("", selection: $appState.inputMode) {
-                    Text("Voice").tag(InputMode.voice)
-                    Text("Typed").tag(InputMode.typed)
-                }
-                .pickerStyle(SegmentedPickerStyle())
-                .frame(width: 150)
-                .onChange(of: appState.inputMode) { newMode in
-                    handleModeChange(newMode)
-                }
-            }
-            .padding(.horizontal)
-            
-            // Execution mode toggle
-            HStack {
-                Text("Execution Mode:")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                // Central Panel (Command Engine)
+                commandEnginePanel
+                    .padding(.horizontal, 20)
+                    .padding(.top, 20)
                 
-                Picker("", selection: $appState.executionMode) {
-                    Text("Execute").tag(ExecutionMode.execute)
-                    Text("Explain").tag(ExecutionMode.explain)
-                }
-                .pickerStyle(SegmentedPickerStyle())
-                .frame(width: 150)
-                .disabled(!ConfigLoader.shared.validateOpenAIConfig())
-                .onChange(of: appState.executionMode) { newMode in
-                    appState.toggleExecutionMode()
-                }
-            }
-            .padding(.horizontal)
-            
-            // Warning if OpenAI API key is missing
-            if !ConfigLoader.shared.validateOpenAIConfig() {
-                HStack {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundColor(.orange)
-                    Text("OpenAI API key missing. Add it to Config.plist to use Execute/Explain modes.")
-                        .font(.caption)
-                        .foregroundColor(.orange)
-                }
-                .padding(.horizontal)
-            }
-            
-            // Status indicator
-            HStack {
-                Circle()
-                    .fill(statusColor)
-                    .frame(width: 12, height: 12)
-                Text(appState.systemStatus.rawValue)
-                    .font(.headline)
-                    .foregroundColor(statusColor)
-            }
-            .padding(.horizontal)
-            
-            // Text input (for typed mode)
-            if appState.inputMode == .typed {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text("Type Command:")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                        Spacer()
-                        if !isTextFieldFocused {
-                            Text("(Click text field to start typing)")
-                                .font(.caption)
-                                .foregroundColor(.orange)
-                        }
-                    }
-                    
-                    HStack {
-                        TextField(
-                            appState.clarificationQuestion != nil 
-                                ? "Provide clarification..." 
-                                : "Enter command (e.g., 'play', 'stop', 'mute track 1')",
-                            text: $typedInput
-                        )
-                            .textFieldStyle(.roundedBorder)
-                            .focused($isTextFieldFocused)
-                            .onSubmit {
-                                if appState.clarificationQuestion != nil {
-                                    processClarificationInput()
-                                } else {
-                                    processTypedInput()
-                                }
-                            }
-                            .onTapGesture {
-                                // Force activation when clicking on text field
-                                activateAppAndFocus()
-                            }
-                            .onAppear {
-                                // Focus when appearing in typed mode
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                                    activateAppAndFocus()
-                                }
-                            }
-                            .onChange(of: appState.inputMode) { newMode in
-                                if newMode == .typed {
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                                        activateAppAndFocus()
-                                    }
-                                } else {
-                                    isTextFieldFocused = false
-                                }
-                            }
-                        
-                        Button(action: {
-                            if appState.clarificationQuestion != nil {
-                                processClarificationInput()
-                            } else {
-                                processTypedInput()
-                            }
-                        }) {
-                            Text("Send")
-                                .padding(.horizontal, 20)
-                                .padding(.vertical, 8)
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                        .background(Color.blue)
-                        .foregroundColor(.white)
-                        .cornerRadius(6)
-                    }
-                    .onTapGesture {
-                        activateAppAndFocus()
-                    }
-                }
-                .padding(.horizontal)
-            }
-            
-            // Transcript display (for both modes)
-            VStack(alignment: .leading, spacing: 8) {
-                Text(appState.inputMode == .voice ? "Live Transcript:" : "Last Command:")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                // Output Panel (Feedback Display)
+                outputPanel
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
                 
-                ScrollView {
-                    Text(appState.currentTranscript.isEmpty 
-                         ? (appState.inputMode == .voice ? "No transcript yet..." : "No command entered yet...")
-                         : appState.currentTranscript)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding()
-                        .background(Color(NSColor.controlBackgroundColor))
-                        .cornerRadius(8)
-                        .frame(minHeight: 100)
-                }
-            }
-            .padding(.horizontal)
-            
-            // Clarification UI
-            if let clarificationQuestion = appState.clarificationQuestion {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Image(systemName: "questionmark.circle.fill")
-                            .foregroundColor(.blue)
-                        Text("Clarification Needed")
-                            .font(.headline)
-                            .foregroundColor(.blue)
-                    }
-                    Text(clarificationQuestion)
-                        .font(.body)
-                        .foregroundColor(.primary)
-                        .padding(.leading, 24)
-                }
-                .padding()
-                .background(Color.blue.opacity(0.1))
-                .cornerRadius(8)
-                .padding(.horizontal)
-            }
-            
-            // Instructions display (when in Explain mode or manual_only)
-            if let instructions = appState.currentInstructions,
-               (appState.executionMode == .explain || (appState.currentIntentResponse?.action.intent ?? "") == "manual_only") {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Image(systemName: "list.number")
-                            .foregroundColor(.green)
-                        Text("Instructions")
-                            .font(.headline)
-                            .foregroundColor(.green)
-                    }
-                    Text(instructions)
-                        .font(.body)
-                        .foregroundColor(.primary)
-                        .padding(.leading, 24)
-                }
-                .padding()
-                .background(Color.green.opacity(0.1))
-                .cornerRadius(8)
-                .padding(.horizontal)
-            }
-            
-            // Error message display
-            if let errorMessage = appState.errorMessage {
-                HStack {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundColor(.red)
-                    Text(errorMessage)
-                        .font(.caption)
-                        .foregroundColor(.red)
-                }
-                .padding()
-                .background(Color.red.opacity(0.1))
-                .cornerRadius(8)
-                .padding(.horizontal)
-            }
-            
-            // Control buttons
-            HStack(spacing: 15) {
-                // Start/Stop Listening button (only shown in voice mode)
-                if appState.inputMode == .voice {
-                    Button(action: {
-                        toggleListening()
-                    }) {
-                        HStack {
-                            Image(systemName: appState.isListening ? "mic.fill" : "mic.slash.fill")
-                            Text(appState.isListening ? "Stop Listening" : "Start Listening")
-                        }
-                        .frame(minWidth: 150)
-                        .padding()
-                        .background(appState.isListening ? Color.red : Color.green)
-                        .foregroundColor(.white)
-                        .cornerRadius(8)
-                    }
-                    .buttonStyle(PlainButtonStyle())
-                }
+                // Footer
+                footer
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
+                    .padding(.bottom, 16)
                 
-                // Undo button
-                Button(action: {
-                    logicController.undo(appState: appState)
-                }) {
-                    HStack {
-                        Image(systemName: "arrow.uturn.backward")
-                        Text("Undo")
-                    }
-                    .frame(minWidth: 100)
-                    .padding()
-                    .background(appState.canUndo ? Color.blue : Color.gray)
-                    .foregroundColor(.white)
-                    .cornerRadius(8)
-                }
-                .buttonStyle(PlainButtonStyle())
-                .disabled(!appState.canUndo)
-                
-                // Retry button (only shown in error state)
-                if appState.systemStatus == .error {
-                    Button(action: {
-                        appState.clearError()
-                        if appState.isListening {
-                            deepgramManager.stopListening()
-                            deepgramManager.startListening(appState: appState)
-                        }
-                    }) {
-                        HStack {
-                            Image(systemName: "arrow.clockwise")
-                            Text("Retry")
-                        }
-                        .frame(minWidth: 100)
-                        .padding()
-                        .background(Color.orange)
-                        .foregroundColor(.white)
-                        .cornerRadius(8)
-                    }
-                    .buttonStyle(PlainButtonStyle())
-                }
+                Spacer()
             }
-            .padding(.horizontal)
-            
-            // Info text
-            Text(appState.inputMode == .voice 
-                 ? "Say commands like 'play', 'stop', 'record', or 'mute track 1'"
-                 : "Type commands like 'play', 'stop', 'record', or 'mute track 1'")
-                .font(.caption)
-                .foregroundColor(.secondary)
-                .padding(.top)
-            
-            Spacer()
         }
-        .frame(minWidth: 600, minHeight: 500)
-        .padding()
-        .background(Color(NSColor.windowBackgroundColor))
+        .frame(minWidth: 600, minHeight: 640)
         .onTapGesture {
             // Activate app when clicking anywhere in the window (when in typed mode)
             if appState.inputMode == .typed {
@@ -315,6 +56,8 @@ struct ContentView: View {
             }
         }
         .onAppear {
+            setupInitialState()
+            
             // Validate configuration on startup
             if !ConfigLoader.shared.validateConfig() {
                 appState.setError("Deepgram API key not configured. Please add your API key to Config.plist")
@@ -348,44 +91,383 @@ struct ContentView: View {
                 }
             }
         }
-    }
-    
-    private var statusColor: Color {
-        switch appState.systemStatus {
-        case .idle:
-            return .gray
-        case .listening:
-            return .green
-        case .processing:
-            return .yellow
-        case .executing:
-            return .blue
-        case .error:
-            return .red
+        .onChange(of: appState.inputMode) { newMode in
+            handleModeChange(newMode)
+        }
+        .onChange(of: appState.executionMode) { newMode in
+            handleExecutionModeChange(newMode)
         }
     }
     
-    private func toggleListening() {
-        if appState.isListening {
-            deepgramManager.stopListening()
-        } else {
-            // Check if Logic Pro is running
-            if !logicController.checkLogicProRunning() {
-                appState.setError("Logic Pro is not running. Please open Logic Pro first.")
-                return
-            }
+    // MARK: - Plugin Header
+    private var pluginHeader: some View {
+        HStack {
+            // Branded title
+            Text("LOGIC CONTROL AI")
+                .font(.system(size: 14, weight: .bold, design: .default))
+                .tracking(2)
+                .foregroundColor(.neonCyan)
             
-            // Validate API key
-            if !ConfigLoader.shared.validateConfig() {
-                appState.setError("Deepgram API key not configured. Please add your API key to Config.plist")
-                return
-            }
+            Spacer()
             
-            deepgramManager.startListening(appState: appState)
+            // Status LED
+            StatusLED(status: appState.systemStatus)
+            
+            Spacer()
+            
+            // Compact mode toggles
+            HStack(spacing: 12) {
+                // Input Mode
+                PluginToggle(
+                    options: ["VOICE", "TYPED"],
+                    selection: Binding(
+                        get: { inputModeIndex },
+                        set: { newValue in
+                            inputModeIndex = newValue
+                            appState.inputMode = newValue == 0 ? .voice : .typed
+                        }
+                    ),
+                    accentColor: .neonPurple
+                )
+                .frame(width: 120)
+                
+                // Execution Mode
+                PluginToggle(
+                    options: ["EXECUTE", "EXPLAIN"],
+                    selection: Binding(
+                        get: { executionModeIndex },
+                        set: { newValue in
+                            executionModeIndex = newValue
+                            appState.executionMode = newValue == 0 ? .execute : .explain
+                        }
+                    ),
+                    accentColor: appState.executionMode == .execute ? .neonCyan : .neonAmber
+                )
+                .frame(width: 140)
+                .disabled(!ConfigLoader.shared.validateOpenAIConfig())
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
+        .background(
+            Rectangle()
+                .fill(Color.pluginPanel.opacity(0.5))
+                .overlay(
+                    Rectangle()
+                        .fill(
+                            LinearGradient(
+                                colors: [.white.opacity(0.05), .clear],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                )
+        )
+    }
+    
+    // MARK: - Command Engine Panel
+    private var commandEnginePanel: some View {
+        PluginPanel {
+            VStack(spacing: 16) {
+                // Section header
+                HStack {
+                    Text("COMMAND ENGINE")
+                        .font(.system(size: 10, weight: .semibold, design: .default))
+                        .tracking(1.5)
+                        .foregroundColor(.textTertiary)
+                    Spacer()
+                }
+                
+                // Input field and send button
+                if appState.inputMode == .typed {
+                    HStack(spacing: 12) {
+                        GlowingTextField(
+                            placeholder: appState.clarificationQuestion != nil
+                                ? "Provide clarification..."
+                                : "Enter command (e.g., 'play', 'mute track 1')",
+                            text: $typedInput,
+                            isFocused: $isTextFieldFocused
+                        )
+                        .onSubmit {
+                            processInput()
+                        }
+                        
+                        TransportButton(icon: "arrow.right.circle.fill") {
+                            processInput()
+                        }
+                    }
+                } else {
+                    // Voice mode - show transcript and controls
+                    VStack(spacing: 12) {
+                        HStack {
+                        Button(action: {
+                            toggleListening()
+                        }) {
+                                HStack {
+                                    Circle()
+                                        .fill(appState.isListening ? Color.neonMagenta : Color.textTertiary)
+                                        .frame(width: 8, height: 8)
+                                    Text(appState.isListening ? "LISTENING" : "START LISTENING")
+                                        .font(.system(size: 11, weight: .semibold, design: .default))
+                                        .tracking(1)
+                                }
+                                .foregroundColor(.textPrimary)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 10)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .fill(appState.isListening ? Color.neonMagenta.opacity(0.2) : Color.pluginElevated)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 8)
+                                                .strokeBorder(
+                                                    appState.isListening ? Color.neonMagenta : Color.white.opacity(0.1),
+                                                    lineWidth: 1
+                                                )
+                                        )
+                                )
+                            }
+                            .buttonStyle(PlainButtonStyle())
+                            
+                            Spacer()
+                        }
+                        
+                        // Live transcript display
+                        ScrollView {
+                            Text(appState.currentTranscript.isEmpty
+                                 ? "Waiting for voice input..."
+                                 : appState.currentTranscript)
+                                .font(.system(size: 13, weight: .regular, design: .monospaced))
+                                .foregroundColor(.textSecondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(12)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .fill(Color.pluginElevated.opacity(0.5))
+                                )
+                                .frame(minHeight: 60)
+                        }
+                    }
+                }
+                
+                // Warning if OpenAI API key is missing
+                if !ConfigLoader.shared.validateOpenAIConfig() {
+                    HStack(spacing: 8) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.system(size: 12))
+                            .foregroundColor(.neonAmber)
+                        Text("OpenAI API key missing. Add it to Config.plist to use Execute/Explain modes.")
+                            .font(.system(size: 10, weight: .regular, design: .default))
+                            .foregroundColor(.textTertiary)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(Color.neonAmber.opacity(0.1))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .strokeBorder(Color.neonAmber.opacity(0.3), lineWidth: 1)
+                            )
+                    )
+                }
+            }
+        }
+    }
+    
+    // MARK: - Output Panel
+    private var outputPanel: some View {
+        PluginPanel {
+            VStack(spacing: 16) {
+                // Section header
+                HStack {
+                    Text("COMMAND INTERPRETATION")
+                        .font(.system(size: 10, weight: .semibold, design: .default))
+                        .tracking(1.5)
+                        .foregroundColor(.textTertiary)
+                    Spacer()
+                    
+                    // Undo button
+                    if appState.canUndo {
+                        Button(action: {
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                                logicController.undo(appState: appState)
+                            }
+                        }) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "arrow.uturn.backward")
+                                    .font(.system(size: 11, weight: .semibold))
+                                Text("UNDO")
+                                    .font(.system(size: 10, weight: .semibold, design: .default))
+                                    .tracking(1)
+                            }
+                            .foregroundColor(.textSecondary)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .fill(Color.pluginElevated)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 6)
+                                            .strokeBorder(Color.white.opacity(0.1), lineWidth: 1)
+                                    )
+                            )
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                    }
+                }
+                
+                // Command card or instructions
+                if let intentResponse = appState.currentIntentResponse {
+                    // Show command interpretation
+                    CommandCard(
+                        icon: iconForIntent(intentResponse.action.intent),
+                        text: formatCommandText(intentResponse),
+                        categoryColor: colorForIntent(intentResponse.action.intent)
+                    )
+                    .transition(.asymmetric(
+                        insertion: .move(edge: .bottom).combined(with: .opacity),
+                        removal: .move(edge: .bottom).combined(with: .opacity)
+                    ))
+                    .matchedGeometryEffect(id: "commandCard", in: cardNamespace)
+                    
+                    // Show instructions if in Explain mode or manual_only
+                    if appState.executionMode == .explain || intentResponse.action.intent == "manual_only",
+                       let instructions = appState.currentInstructions {
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Image(systemName: "list.number")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundColor(.neonAmber)
+                                Text("INSTRUCTIONS")
+                                    .font(.system(size: 10, weight: .semibold, design: .default))
+                                    .tracking(1.5)
+                                    .foregroundColor(.textTertiary)
+                            }
+                            
+                            ScrollView {
+                                Text(instructions)
+                                    .font(.system(size: 12, weight: .regular, design: .default))
+                                    .foregroundColor(.textSecondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(12)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 8)
+                                            .fill(Color.pluginElevated.opacity(0.5))
+                                    )
+                            }
+                            .frame(maxHeight: 120)
+                        }
+                        .padding(.top, 8)
+                    }
+                } else if let clarification = appState.clarificationQuestion {
+                    // Clarification needed
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Image(systemName: "questionmark.circle.fill")
+                                .font(.system(size: 16, weight: .semibold))
+                                .foregroundColor(.neonAmber)
+                            Text("CLARIFICATION NEEDED")
+                                .font(.system(size: 10, weight: .semibold, design: .default))
+                                .tracking(1.5)
+                                .foregroundColor(.textTertiary)
+                        }
+                        
+                        Text(clarification)
+                            .font(.system(size: 13, weight: .medium, design: .default))
+                            .foregroundColor(.textPrimary)
+                            .padding(12)
+                            .background(
+                                RoundedRectangle(cornerRadius: 8)
+                                    .fill(Color.neonAmber.opacity(0.1))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 8)
+                                            .strokeBorder(Color.neonAmber.opacity(0.3), lineWidth: 1)
+                                    )
+                            )
+                        
+                        if appState.inputMode == .typed {
+                            HStack(spacing: 12) {
+                                GlowingTextField(
+                                    placeholder: "Type your response...",
+                                    text: $typedInput,
+                                    isFocused: $isTextFieldFocused
+                                )
+                                
+                                TransportButton(icon: "arrow.right.circle.fill") {
+                                    processClarificationInput()
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    // Empty state
+                    VStack(spacing: 8) {
+                        Image(systemName: "waveform")
+                            .font(.system(size: 32, weight: .light))
+                            .foregroundColor(.textTertiary)
+                        Text("Waiting for command...")
+                            .font(.system(size: 12, weight: .regular, design: .default))
+                            .foregroundColor(.textTertiary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 40)
+                }
+                
+                // Error message
+                if let error = appState.errorMessage {
+                    HStack(spacing: 8) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.system(size: 12))
+                            .foregroundColor(.statusError)
+                        Text(error)
+                            .font(.system(size: 11, weight: .regular, design: .default))
+                            .foregroundColor(.textSecondary)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(Color.statusError.opacity(0.1))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .strokeBorder(Color.statusError.opacity(0.3), lineWidth: 1)
+                            )
+                    )
+                }
+            }
+        }
+    }
+    
+    // MARK: - Footer
+    private var footer: some View {
+        HStack {
+            Text("⌘K to focus • ⌘↩ to send")
+                .font(.system(size: 9, weight: .regular, design: .default))
+                .tracking(0.5)
+                .foregroundColor(.textTertiary)
+            Spacer()
+            Text("HAII PRINCIPLES: CLARITY • TRANSPARENCY • SAFE EXECUTION")
+                .font(.system(size: 8, weight: .regular, design: .default))
+                .tracking(1)
+                .foregroundColor(.textTertiary.opacity(0.6))
+        }
+    }
+    
+    // MARK: - Helper Functions
+    private func setupInitialState() {
+        inputModeIndex = appState.inputMode == .voice ? 0 : 1
+        executionModeIndex = appState.executionMode == .execute ? 0 : 1
+        
+        if appState.inputMode == .typed {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                activateAppAndFocus()
+            }
         }
     }
     
     private func handleModeChange(_ newMode: InputMode) {
+        inputModeIndex = newMode == .voice ? 0 : 1
+        
         // Stop voice listening if switching away from voice mode
         if newMode != .voice && appState.isListening {
             deepgramManager.stopListening()
@@ -397,55 +479,22 @@ struct ContentView: View {
         
         // If switching to typed mode, activate app and focus text field
         if newMode == .typed {
-            // Immediate activation
-            activateAppAndFocus()
-        }
-    }
-    
-    private func activateAppAndFocus() {
-        // CRITICAL: Activate the application FIRST - this brings it to front
-        NSApplication.shared.activate(ignoringOtherApps: true)
-        
-        // Immediately try to make window key
-        DispatchQueue.main.async {
-            // Get the window
-            let window = NSApplication.shared.keyWindow ?? NSApplication.shared.windows.first
-            
-            if let window = window {
-                // Make window key and bring to front
-                window.makeKeyAndOrderFront(nil)
-                window.orderFrontRegardless()
-                window.makeKey()
-                
-                // Small delay to ensure window is ready, then focus text field
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-                    // Double-check app is still active
-                    NSApplication.shared.activate(ignoringOtherApps: true)
-                    window.makeKey()
-                    
-                    // Set focus state - this will trigger SwiftUI to focus the text field
-                    isTextFieldFocused = true
-                }
-            } else {
-                // If no window yet, try again after a delay
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                    if let window = NSApplication.shared.keyWindow ?? NSApplication.shared.windows.first {
-                        NSApplication.shared.activate(ignoringOtherApps: true)
-                        window.makeKeyAndOrderFront(nil)
-                        window.makeKey()
-                        isTextFieldFocused = true
-                    }
-                }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                activateAppAndFocus()
             }
+        } else {
+            isTextFieldFocused = false
         }
     }
     
-    private func processTypedInput() {
+    private func handleExecutionModeChange(_ newMode: ExecutionMode) {
+        executionModeIndex = newMode == .execute ? 0 : 1
+        appState.toggleExecutionMode()
+    }
+    
+    private func processInput() {
         let input = typedInput.trimmingCharacters(in: .whitespacesAndNewlines)
-        
-        guard !input.isEmpty else {
-            return
-        }
+        guard !input.isEmpty else { return }
         
         // Check if Logic Pro is running (for execute mode)
         if appState.executionMode == .execute && !logicController.checkLogicProRunning() {
@@ -472,40 +521,17 @@ struct ContentView: View {
         appState.updateTranscript(input)
         appState.lastUserCommand = input
         appState.setStatus(.processing)
-        typedInput = "" // Clear input field
+        typedInput = ""
+        appState.clearClarificationState()
         
-        // Use Unified Intent Engine
         UnifiedIntentEngine.shared.parseIntent(
             input: input,
             lastUserCommand: appState.lastUserCommand
         ) { (result: Result<UnifiedIntentResponse, UnifiedIntentFailure>) in
-            
             switch result {
             case .success(let intentResponse):
-                // Store response in AppState
                 appState.setIntentResponse(intentResponse)
-                
-                // Handle based on execution mode and intent
-                if intentResponse.action.intent == "clarify" {
-                    // Clarification needed - already handled in setIntentResponse
-                    appState.setStatus(.idle)
-                } else if intentResponse.action.intent == "manual_only" {
-                    // Manual only - show instructions, never execute
-                    appState.setStatus(.idle)
-                } else if appState.executionMode == .explain {
-                    // Explain mode - show instructions
-                    appState.setStatus(.idle)
-                } else {
-                    // Execute mode - convert to LogicAction and execute
-                    if let action = self.convertIntentToLogicAction(intentResponse) {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                            LogicController.shared.execute(action, appState: appState)
-                        }
-                    } else {
-                        appState.setError("Could not convert intent to action")
-                    }
-                }
-                
+                handleIntentResponse(intentResponse)
             case .failure(let error):
                 // Handle errors with fallback to regex parser for basic commands
                 switch error {
@@ -529,13 +555,9 @@ struct ContentView: View {
         }
     }
     
-    /// Processes clarification input from user
     private func processClarificationInput() {
         let clarification = typedInput.trimmingCharacters(in: .whitespacesAndNewlines)
-        
-        guard !clarification.isEmpty else {
-            return
-        }
+        guard !clarification.isEmpty else { return }
         
         guard let lastCommand = appState.lastUserCommand else {
             appState.clearClarificationState()
@@ -550,32 +572,14 @@ struct ContentView: View {
         typedInput = ""
         appState.clearClarificationState()
         
-        // Parse with context
         UnifiedIntentEngine.shared.parseIntent(
             input: clarification,
             lastUserCommand: lastCommand
         ) { (result: Result<UnifiedIntentResponse, UnifiedIntentFailure>) in
-            
             switch result {
             case .success(let intentResponse):
                 appState.setIntentResponse(intentResponse)
-                
-                if intentResponse.action.intent == "clarify" {
-                    appState.setStatus(.idle)
-                } else if intentResponse.action.intent == "manual_only" {
-                    appState.setStatus(.idle)
-                } else if appState.executionMode == .explain {
-                    appState.setStatus(.idle)
-                } else {
-                    if let action = self.convertIntentToLogicAction(intentResponse) {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                            LogicController.shared.execute(action, appState: appState)
-                        }
-                    } else {
-                        appState.setError("Could not convert intent to action")
-                    }
-                }
-                
+                handleIntentResponse(intentResponse)
             case .failure(let error):
                 switch error {
                 case .apiKeyMissing:
@@ -591,7 +595,28 @@ struct ContentView: View {
         }
     }
     
-    /// Converts UnifiedIntentResponse to LogicAction for execution
+    private func handleIntentResponse(_ response: UnifiedIntentResponse) {
+        if response.action.intent == "clarify" {
+            // Clarification needed - already handled in setIntentResponse
+            appState.setStatus(.idle)
+        } else if response.action.intent == "manual_only" {
+            // Manual only - show instructions, never execute
+            appState.setStatus(.idle)
+        } else if appState.executionMode == .explain {
+            // Explain mode - show instructions
+            appState.setStatus(.idle)
+        } else {
+            // Execute mode - convert to LogicAction and execute
+            if let action = convertIntentToLogicAction(response) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    LogicController.shared.execute(action, appState: appState)
+                }
+            } else {
+                appState.setError("Could not convert intent to action")
+            }
+        }
+    }
+    
     private func convertIntentToLogicAction(_ response: UnifiedIntentResponse) -> LogicAction? {
         let intent = response.action.intent
         let parameters = response.action.parameters
@@ -604,7 +629,6 @@ struct ContentView: View {
         case "record":
             return .record
         case "mute":
-            // Extract track number from parameters or target
             if let target = response.action.target {
                 let trackStr = target.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
                 if !trackStr.isEmpty, let track = Int(trackStr) {
@@ -648,6 +672,125 @@ struct ContentView: View {
             return nil
         }
     }
+    
+    private func iconForIntent(_ intent: String) -> String {
+        switch intent {
+        case "play": return "play.circle.fill"
+        case "stop": return "stop.circle.fill"
+        case "record": return "record.circle.fill"
+        case "mute": return "speaker.slash.fill"
+        case "solo": return "speaker.wave.2.fill"
+        case "undo": return "arrow.uturn.backward.circle.fill"
+        case "apply_reverb": return "waveform.path"
+        case "apply_eq": return "slider.horizontal.3"
+        case "apply_compression": return "waveform"
+        case "quantize": return "metronome.fill"
+        default: return "command.circle.fill"
+        }
+    }
+    
+    private func colorForIntent(_ intent: String) -> Color {
+        switch intent {
+        case "play", "stop", "record":
+            return .categoryTransport
+        case "mute", "solo", "undo":
+            return .categoryEditing
+        case "apply_reverb", "apply_eq", "apply_compression":
+            return .categoryEffects
+        case "quantize", "quantize_region", "enhance_transients":
+            return .categoryProcessing
+        default:
+            return .neonCyan
+        }
+    }
+    
+    private func formatCommandText(_ response: UnifiedIntentResponse) -> String {
+        let intent = response.action.intent
+        let target = response.action.target ?? ""
+        
+        switch intent {
+        case "play":
+            return "Play"
+        case "stop":
+            return "Stop"
+        case "record":
+            return "Record"
+        case "mute":
+            return target.isEmpty ? "Mute Track" : "Mute \(target)"
+        case "solo":
+            return target.isEmpty ? "Solo Track" : "Solo \(target)"
+        case "undo":
+            return "Undo"
+        case "apply_reverb":
+            return "Apply Reverb"
+        case "apply_eq":
+            return "Apply EQ"
+        case "apply_compression":
+            return "Apply Compression"
+        case "quantize":
+            return "Quantize"
+        default:
+            return intent.replacingOccurrences(of: "_", with: " ").capitalized
+        }
+    }
+    
+    private func toggleListening() {
+        if appState.isListening {
+            deepgramManager.stopListening()
+        } else {
+            // Check if Logic Pro is running
+            if !logicController.checkLogicProRunning() {
+                appState.setError("Logic Pro is not running. Please open Logic Pro first.")
+                return
+            }
+            
+            // Validate API key
+            if !ConfigLoader.shared.validateConfig() {
+                appState.setError("Deepgram API key not configured. Please add your API key to Config.plist")
+                return
+            }
+            
+            deepgramManager.startListening(appState: appState)
+        }
+    }
+    
+    private func activateAppAndFocus() {
+        // CRITICAL: Activate the application FIRST - this brings it to front
+        NSApplication.shared.activate(ignoringOtherApps: true)
+        
+        // Immediately try to make window key
+        DispatchQueue.main.async {
+            // Get the window
+            let window = NSApplication.shared.keyWindow ?? NSApplication.shared.windows.first
+            
+            if let window = window {
+                // Make window key and bring to front
+                window.makeKeyAndOrderFront(nil)
+                window.orderFrontRegardless()
+                window.makeKey()
+                
+                // Small delay to ensure window is ready, then focus text field
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                    // Double-check app is still active
+                    NSApplication.shared.activate(ignoringOtherApps: true)
+                    window.makeKey()
+                    
+                    // Set focus state - this will trigger SwiftUI to focus the text field
+                    isTextFieldFocused = true
+                }
+            } else {
+                // If no window yet, try again after a delay
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    if let window = NSApplication.shared.keyWindow ?? NSApplication.shared.windows.first {
+                        NSApplication.shared.activate(ignoringOtherApps: true)
+                        window.makeKeyAndOrderFront(nil)
+                        window.makeKey()
+                        isTextFieldFocused = true
+                    }
+                }
+            }
+        }
+    }
 }
 
 struct ContentView_Previews: PreviewProvider {
@@ -655,3 +798,4 @@ struct ContentView_Previews: PreviewProvider {
         ContentView()
     }
 }
+
