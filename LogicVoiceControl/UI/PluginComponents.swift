@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import AppKit
 
 // MARK: - Glassy Toggle Switch
 struct PluginToggle: View {
@@ -250,35 +251,116 @@ struct CommandCard: View {
 }
 
 // MARK: - Glowing Text Input
+// Single outer glow ONLY - no inner outline, no focus ring, no borders
 struct GlowingTextField: View {
     let placeholder: String
     @Binding var text: String
     @FocusState.Binding var isFocused: Bool
     
+    @State private var internalFocusState: Bool = false
+    
     var body: some View {
-        TextField(placeholder, text: $text)
-            .font(.system(size: 14, weight: .regular, design: .default))
-            .foregroundColor(.textPrimary)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color.pluginCard)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .strokeBorder(
-                                isFocused ? Color.neonCyan : Color.white.opacity(0.1),
-                                lineWidth: isFocused ? 2 : 1
-                            )
-                    )
-            )
-            .shadow(
-                color: isFocused ? Color.neonCyan.opacity(0.4) : .clear,
-                radius: isFocused ? 12 : 0,
-                x: 0,
-                y: 0
-            )
-            .focused($isFocused)
+        TextFieldNoFocusRing(
+            placeholder: placeholder,
+            text: $text,
+            onFocusChange: { focused in
+                internalFocusState = focused
+                // Sync with FocusState if possible
+                if focused {
+                    isFocused = true
+                }
+            }
+        )
+        .font(.system(size: 14, weight: .regular, design: .default))
+        .foregroundColor(.textPrimary)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color.pluginCard)
+        )
+        .shadow(
+            color: (isFocused || internalFocusState) ? Color.neonCyan.opacity(0.5) : .clear,
+            radius: (isFocused || internalFocusState) ? 14 : 0,
+            x: 0,
+            y: 0
+        )
+    }
+}
+
+// Custom TextField that completely disables macOS focus ring
+struct TextFieldNoFocusRing: NSViewRepresentable {
+    let placeholder: String
+    @Binding var text: String
+    let onFocusChange: (Bool) -> Void
+    
+    func makeNSView(context: Context) -> NSTextField {
+        let textField = NSTextField()
+        textField.placeholderString = placeholder
+        textField.isBordered = false  // Remove border
+        textField.isBezeled = false   // Remove bezel
+        textField.focusRingType = .none  // Remove focus ring (this is the key!)
+        textField.backgroundColor = .clear
+        textField.drawsBackground = false
+        textField.font = NSFont.systemFont(ofSize: 14, weight: .regular)
+        textField.textColor = NSColor(white: 0.88, alpha: 1.0)  // .textPrimary equivalent
+        textField.delegate = context.coordinator
+        
+        // Track focus changes
+        NotificationCenter.default.addObserver(
+            forName: NSControl.textDidBeginEditingNotification,
+            object: textField,
+            queue: .main
+        ) { _ in
+            DispatchQueue.main.async {
+                onFocusChange(true)
+            }
+        }
+        
+        NotificationCenter.default.addObserver(
+            forName: NSControl.textDidEndEditingNotification,
+            object: textField,
+            queue: .main
+        ) { _ in
+            DispatchQueue.main.async {
+                onFocusChange(false)
+            }
+        }
+        
+        return textField
+    }
+    
+    func updateNSView(_ nsView: NSTextField, context: Context) {
+        if nsView.stringValue != text {
+            nsView.stringValue = text
+        }
+        nsView.placeholderString = placeholder
+    }
+    
+    func makeCoordinator() -> Coordinator {
+        Coordinator(self)
+    }
+    
+    class Coordinator: NSObject, NSTextFieldDelegate {
+        let parent: TextFieldNoFocusRing
+        
+        init(_ parent: TextFieldNoFocusRing) {
+            self.parent = parent
+        }
+        
+        func controlTextDidChange(_ obj: Notification) {
+            if let textField = obj.object as? NSTextField {
+                parent.text = textField.stringValue
+            }
+        }
+        
+        func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+            if commandSelector == #selector(NSResponder.insertNewline(_:)) {
+                // Handle return key if needed
+                return false
+            }
+            return false
+        }
     }
 }
 

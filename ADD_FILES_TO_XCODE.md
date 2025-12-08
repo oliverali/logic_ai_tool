@@ -38,3 +38,4 @@ After adding, you should see the files in the Project Navigator, and the compila
 
 You can also drag the files from Finder into the Xcode Project Navigator, making sure to check "Add to targets: LogicVoiceControl" in the dialog.
 
+

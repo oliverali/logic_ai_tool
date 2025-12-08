@@ -83,3 +83,4 @@ echo "   System Settings → Privacy & Security → Accessibility"
 echo "   System Settings → Privacy & Security → Input Monitoring"
 
 
+

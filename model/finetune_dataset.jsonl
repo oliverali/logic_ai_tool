@@ -260,3 +260,4 @@
 {"messages": [{"role": "user", "content": "undo one more time"}, {"role": "assistant", "content": "{\"action\": {\"intent\": \"undo\"}, \"instructions\": \"To undo again:\\n1. Press Command+Z repeatedly.\"}"}]}
 {"messages": [{"role": "user", "content": "undo that adjustment"}, {"role": "assistant", "content": "{\"action\": {\"intent\": \"undo\"}, \"instructions\": \"To revert adjustment:\\n1. Press Command+Z.\"}"}]}
 {"messages": [{"role": "user", "content": "backtrack the last action"}, {"role": "assistant", "content": "{\"action\": {\"intent\": \"undo\"}, \"instructions\": \"To backtrack:\\n1. Use Command+Z.\"}"}]}
+
