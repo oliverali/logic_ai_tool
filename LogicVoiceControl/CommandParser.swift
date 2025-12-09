@@ -53,7 +53,6 @@ class CommandParser {
         }),
         // Volume commands
         (pattern: #"set\s+volume\s+(?:of\s+)?track\s+(\d+)\s+to\s+(\d+(?:\.\d+)?)"#, action: { match in
-            // This will need special handling for two captures
             return nil
         }),
     ]

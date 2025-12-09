@@ -2,8 +2,7 @@
 //  UnifiedIntentEngine.swift
 //  LogicGPT
 //
-//  GPT-4o-mini powered intent parsing engine
-//  Always outputs structured JSON with action and instructions
+//  Intent parsing engine that outputs structured JSON with action and instructions
 //
 
 import Foundation
