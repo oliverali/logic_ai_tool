@@ -1,13 +1,13 @@
-name: LogicVoiceControl
+name: LogicGPT
 options:
-  bundleIdPrefix: com.logicvoicecontrol
+  bundleIdPrefix: com.logicgpt
   deploymentTarget:
     macOS: "13.0"
   developmentLanguage: en
   xcodeVersion: "15.0"
 
 targets:
-  LogicVoiceControl:
+  LogicGPT:
     type: application
     platform: macOS
     deploymentTarget: "13.0"
@@ -18,7 +18,7 @@ targets:
     resources:
       - LogicVoiceControl/Config.plist
     settings:
-      PRODUCT_BUNDLE_IDENTIFIER: com.logicvoicecontrol.app
+      PRODUCT_BUNDLE_IDENTIFIER: com.logicgpt.app
       INFOPLIST_FILE: LogicVoiceControl/Info.plist
       CODE_SIGN_ENTITLEMENTS: LogicVoiceControl/LogicVoiceControl.entitlements
       SWIFT_VERSION: "5.0"

@@ -1,6 +1,6 @@
 //
 //  LogicKeybindingManager.swift
-//  LogicVoiceControl
+//  LogicGPT
 //
 //  Dynamically loads Logic Pro key bindings from user preferences
 //  Adapts to user's custom keyboard shortcuts instead of assuming defaults

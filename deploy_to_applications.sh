@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Xcode Run Script Build Phase: Auto-Deploy LogicVoiceControl to /Applications
+# Xcode Run Script Build Phase: Auto-Deploy LogicGPT to /Applications
 # Only runs for Release builds
 # Preserves TCC permissions by keeping same bundle identifier
 
@@ -22,7 +22,7 @@ echo "🚀 Starting deployment to /Applications..."
 
 # Define paths
 SOURCE_APP="${BUILT_PRODUCTS_DIR}/${WRAPPER_NAME}"
-TARGET_APP="/Applications/LogicVoiceControl.app"
+TARGET_APP="/Applications/LogicGPT.app"
 
 # Verify source app exists
 if [ ! -d "${SOURCE_APP}" ]; then
@@ -73,7 +73,7 @@ APP_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "${
 APP_BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "${TARGET_APP}/Contents/Info.plist" 2>/dev/null || echo "unknown")
 
 echo ""
-echo -e "${GREEN}✅ SUCCESS: LogicVoiceControl.app deployed to /Applications${NC}"
+echo -e "${GREEN}✅ SUCCESS: LogicGPT.app deployed to /Applications${NC}"
 echo "   Version: ${APP_VERSION} (Build ${APP_BUILD})"
 echo "   Location: ${TARGET_APP}"
 echo ""

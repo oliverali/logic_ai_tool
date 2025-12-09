@@ -1,6 +1,6 @@
 //
 //  UnifiedIntentEngine.swift
-//  LogicVoiceControl
+//  LogicGPT
 //
 //  GPT-4o-mini powered intent parsing engine
 //  Always outputs structured JSON with action and instructions

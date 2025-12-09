@@ -1,6 +1,6 @@
 //
 //  DeepgramManager.swift
-//  LogicVoiceControl
+//  LogicGPT
 //
 //  Manages microphone capture and Deepgram streaming API connection
 //

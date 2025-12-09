@@ -1,6 +1,6 @@
 //
 //  ContentView_Redesigned.swift
-//  LogicVoiceControl
+//  LogicGPT
 //
 //  Premium DAW plugin-style UI redesign
 //
@@ -99,7 +99,7 @@ struct ContentView_Redesigned: View {
     private var pluginHeader: some View {
         HStack {
             // Branded title
-            Text("LOGIC CONTROL AI")
+            Text("LogicGPT")
                 .font(.system(size: 14, weight: .bold, design: .default))
                 .tracking(2)
                 .foregroundColor(.neonCyan)
@@ -140,6 +140,13 @@ struct ContentView_Redesigned: View {
                 )
                 .frame(width: 100)
                 .disabled(!ConfigLoader.shared.validateOpenAIConfig())
+                .overlay(alignment: .bottom) {
+                    Text("EXECUTE")
+                        .font(.system(size: 9, weight: .semibold, design: .default))
+                        .tracking(1)
+                        .foregroundColor(.textTertiary)
+                        .offset(y: 18)
+                }
             }
         }
         .padding(.horizontal, 20)
@@ -440,10 +447,10 @@ struct ContentView_Redesigned: View {
                 .tracking(0.5)
                 .foregroundColor(.textTertiary)
             Spacer()
-            Text("HAII PRINCIPLES: CLARITY • TRANSPARENCY • SAFE EXECUTION")
-                .font(.system(size: 8, weight: .regular, design: .default))
-                .tracking(1)
-                .foregroundColor(.textTertiary.opacity(0.6))
+            Text("Your DAW, in plain English.")
+                .font(.system(size: 9, weight: .regular, design: .default))
+                .tracking(0.5)
+                .foregroundColor(.textTertiary)
         }
     }
     

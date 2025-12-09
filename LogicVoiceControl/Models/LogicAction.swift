@@ -1,6 +1,6 @@
 //
 //  LogicAction.swift
-//  LogicVoiceControl
+//  LogicGPT
 //
 //  Represents structured commands that can be executed on Logic Pro
 //

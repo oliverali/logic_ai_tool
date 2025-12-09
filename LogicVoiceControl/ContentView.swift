@@ -1,6 +1,6 @@
 //
 //  ContentView.swift
-//  LogicVoiceControl
+//  LogicGPT
 //
 //  Premium DAW plugin-style UI redesign
 //
@@ -99,7 +99,7 @@ struct ContentView: View {
     private var pluginHeader: some View {
         HStack {
             // Branded title
-            Text("LOGIC CONTROL AI")
+            Text("LogicGPT")
                 .font(.system(size: 14, weight: .bold, design: .default))
                 .tracking(2)
                 .foregroundColor(.neonCyan)
@@ -135,6 +135,13 @@ struct ContentView: View {
                 )
                 .frame(width: 100)
                 .disabled(!ConfigLoader.shared.validateOpenAIConfig())
+                .overlay(alignment: .bottom) {
+                    Text("EXECUTE")
+                        .font(.system(size: 9, weight: .semibold, design: .default))
+                        .tracking(1)
+                        .foregroundColor(.textTertiary)
+                        .offset(y: 18)
+                }
             }
         }
         .padding(.horizontal, 20)
@@ -279,35 +286,6 @@ struct ContentView: View {
                         .tracking(1.5)
                         .foregroundColor(.textTertiary)
                     Spacer()
-                    
-                    // Undo button
-                    if appState.canUndo {
-                        Button(action: {
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                logicController.undo(appState: appState)
-                            }
-                        }) {
-                            HStack(spacing: 6) {
-                                Image(systemName: "arrow.uturn.backward")
-                                    .font(.system(size: 11, weight: .semibold))
-                                Text("UNDO")
-                                    .font(.system(size: 10, weight: .semibold, design: .default))
-                                    .tracking(1)
-                            }
-                            .foregroundColor(.textSecondary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .fill(Color.pluginElevated)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 6)
-                                            .strokeBorder(Color.white.opacity(0.1), lineWidth: 1)
-                                    )
-                            )
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                    }
                 }
                 
                 // Command card or instructions
@@ -442,10 +420,10 @@ struct ContentView: View {
                 .tracking(0.5)
                 .foregroundColor(.textTertiary)
             Spacer()
-            Text("HAII PRINCIPLES: CLARITY • TRANSPARENCY • SAFE EXECUTION")
-                .font(.system(size: 8, weight: .regular, design: .default))
-                .tracking(1)
-                .foregroundColor(.textTertiary.opacity(0.6))
+            Text("Your DAW, in plain English.")
+                .font(.system(size: 9, weight: .regular, design: .default))
+                .tracking(0.5)
+                .foregroundColor(.textTertiary)
         }
     }
     

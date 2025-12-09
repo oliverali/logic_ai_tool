@@ -1,6 +1,6 @@
 //
 //  AppState.swift
-//  LogicVoiceControl
+//  LogicGPT
 //
 //  Observable state manager for the app
 //

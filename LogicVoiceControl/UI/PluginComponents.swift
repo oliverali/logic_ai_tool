@@ -1,6 +1,6 @@
 //
 //  PluginComponents.swift
-//  LogicVoiceControl
+//  LogicGPT
 //
 //  Premium DAW plugin UI components
 //

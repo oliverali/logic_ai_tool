@@ -142,7 +142,7 @@ def main():
                 
                 print(f"✅ Model ID saved to: {model_file}")
                 print("")
-                print("You can now use this fine-tuned model in LogicVoiceControl!")
+                print("You can now use this fine-tuned model in LogicGPT!")
                 break
             elif status in ["failed", "cancelled"]:
                 print(f"❌ Job {status}")

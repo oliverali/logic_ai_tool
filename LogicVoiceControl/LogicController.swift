@@ -1,6 +1,6 @@
 //
 //  LogicController.swift
-//  LogicVoiceControl
+//  LogicGPT
 //
 //  Executes commands to control Logic Pro via HID-level CGEvent keyboard injection
 //

@@ -1,6 +1,6 @@
 //
 //  PluginColors.swift
-//  LogicVoiceControl
+//  LogicGPT
 //
 //  Premium DAW plugin color palette
 //

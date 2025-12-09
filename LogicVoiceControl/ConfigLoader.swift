@@ -1,6 +1,6 @@
 //
 //  ConfigLoader.swift
-//  LogicVoiceControl
+//  LogicGPT
 //
 //  Utility to load configuration from Config.plist
 //

@@ -1,6 +1,6 @@
 //
 //  CommandParser.swift
-//  LogicVoiceControl
+//  LogicGPT
 //
 //  Parses voice commands and maps them to Logic Pro actions
 //

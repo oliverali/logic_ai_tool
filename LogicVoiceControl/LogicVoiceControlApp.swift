@@ -1,6 +1,6 @@
 //
 //  LogicVoiceControlApp.swift
-//  LogicVoiceControl
+//  LogicGPT
 //
 //  Main app entry point
 //
@@ -9,7 +9,7 @@ import SwiftUI
 import AppKit
 
 @main
-struct LogicVoiceControlApp: App {
+struct LogicGPTApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     
     var body: some Scene {

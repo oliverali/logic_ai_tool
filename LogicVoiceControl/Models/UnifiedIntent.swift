@@ -1,6 +1,6 @@
 //
 //  UnifiedIntent.swift
-//  LogicVoiceControl
+//  LogicGPT
 //
 //  Models for the Unified Intent Engine response structure
 //

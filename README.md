@@ -1,4 +1,4 @@
-# Logic Pro Voice Control
+# LogicGPT
 
 A macOS app that allows you to control Logic Pro using natural language commands. Features a premium DAW plugin-style UI with voice and typed input modes, powered by Deepgram speech recognition and a fine-tuned GPT-3.5-Turbo model for intent understanding.
 
@@ -44,8 +44,8 @@ A macOS app that allows you to control Logic Pro using natural language commands
    - The app will launch with a premium DAW plugin-style interface
 
 4. **Grant permissions:**
-   - **Accessibility:** System Settings → Privacy & Security → Accessibility → Enable LogicVoiceControl
-   - **Input Monitoring:** System Settings → Privacy & Security → Input Monitoring → Enable LogicVoiceControl
+   - **Accessibility:** System Settings → Privacy & Security → Accessibility → Enable LogicGPT
+   - **Input Monitoring:** System Settings → Privacy & Security → Input Monitoring → Enable LogicGPT
    - **Microphone:** The app will prompt you on first use (for voice mode)
 
 ## Fine-Tuning the Intent Engine
@@ -167,7 +167,7 @@ The Unified Intent Engine supports 30+ intents including:
 
 - **Microphone not working**: 
   - Check System Settings > Privacy & Security > Microphone
-  - Ensure LogicVoiceControl has permission
+  - Ensure LogicGPT has permission
   - Restart the app after granting permission
 
 - **"Permission denied" or keyboard events not working**: 

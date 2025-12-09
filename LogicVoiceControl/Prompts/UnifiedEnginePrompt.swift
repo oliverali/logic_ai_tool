@@ -1,6 +1,6 @@
 //
 //  UnifiedEnginePrompt.swift
-//  LogicVoiceControl
+//  LogicGPT
 //
 //  System prompt for the Unified Intent Engine
 //  LOCKED: Never user-updatable or stored in config
@@ -12,9 +12,9 @@ struct UnifiedEnginePrompt {
     /// System prompt for GPT-4o-mini fine-tuned model
     /// This is the single source of truth for the engine's behavior
     static let systemPrompt = """
-SYSTEM MESSAGE — LogicVoiceControl Unified Intent Engine
+SYSTEM MESSAGE — LogicGPT Unified Intent Engine
 
-You are the Unified Intent Engine for LogicVoiceControl, a macOS companion app that interprets natural-language musical commands and either:
+You are the Unified Intent Engine for LogicGPT, a macOS companion app that interprets natural-language musical commands and either:
 
 Executes actions in Logic Pro, or
 
