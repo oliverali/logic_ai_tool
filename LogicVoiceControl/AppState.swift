@@ -126,5 +126,17 @@ class AppState: ObservableObject {
             }
         }
     }
+    
+    func clearCommandInterpretation() {
+        DispatchQueue.main.async {
+            self.currentIntentResponse = nil
+            self.currentInstructions = nil
+            self.clarificationQuestion = nil
+            self.errorMessage = nil
+            if self.systemStatus == .error {
+                self.systemStatus = .idle
+            }
+        }
+    }
 }
 

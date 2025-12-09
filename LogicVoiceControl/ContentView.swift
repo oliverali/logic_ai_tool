@@ -286,6 +286,35 @@ struct ContentView: View {
                         .tracking(1.5)
                         .foregroundColor(.textTertiary)
                     Spacer()
+                    
+                    // Clear button
+                    if appState.currentIntentResponse != nil || appState.clarificationQuestion != nil {
+                        Button(action: {
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                                appState.clearCommandInterpretation()
+                            }
+                        }) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.system(size: 11, weight: .semibold))
+                                Text("CLEAR")
+                                    .font(.system(size: 9, weight: .semibold, design: .default))
+                                    .tracking(1)
+                            }
+                            .foregroundColor(.textSecondary)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .fill(Color.pluginElevated)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 6)
+                                            .strokeBorder(Color.white.opacity(0.1), lineWidth: 1)
+                                    )
+                            )
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                    }
                 }
                 
                 // Command card or instructions

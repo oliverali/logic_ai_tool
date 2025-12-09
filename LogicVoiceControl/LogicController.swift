@@ -633,7 +633,7 @@ class LogicController {
             if let instructions = appState.currentInstructions {
                 // Instructions already set by UnifiedIntentEngine
             }
-            appState.setError("Low-pass filter is not yet automated. Showing instructions only.")
+            appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
         case .applyHighpassFilter(let parameters):
@@ -641,7 +641,7 @@ class LogicController {
             if let instructions = appState.currentInstructions {
                 // Instructions already set by UnifiedIntentEngine
             }
-            appState.setError("High-pass filter is not yet automated. Showing instructions only.")
+            appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
         case .adjustPan(let parameters):
@@ -649,7 +649,7 @@ class LogicController {
             if let instructions = appState.currentInstructions {
                 // Instructions already set by UnifiedIntentEngine
             }
-            appState.setError("Pan adjustment is not yet automated. Showing instructions only.")
+            appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
         case .adjustStereoWidth(let parameters):
@@ -657,7 +657,7 @@ class LogicController {
             if let instructions = appState.currentInstructions {
                 // Instructions already set by UnifiedIntentEngine
             }
-            appState.setError("Stereo width adjustment is not yet automated. Showing instructions only.")
+            appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
         case .applyDelay(let parameters):
@@ -665,7 +665,7 @@ class LogicController {
             if let instructions = appState.currentInstructions {
                 // Instructions already set by UnifiedIntentEngine
             }
-            appState.setError("Delay application is not yet automated. Showing instructions only.")
+            appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
         case .applySaturation(let parameters):
@@ -673,7 +673,7 @@ class LogicController {
             if let instructions = appState.currentInstructions {
                 // Instructions already set by UnifiedIntentEngine
             }
-            appState.setError("Saturation is not yet automated. Showing instructions only.")
+            appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
         case .applyChorus(let parameters):
@@ -681,7 +681,7 @@ class LogicController {
             if let instructions = appState.currentInstructions {
                 // Instructions already set by UnifiedIntentEngine
             }
-            appState.setError("Chorus application is not yet automated. Showing instructions only.")
+            appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
         case .applyModulation(let parameters):
@@ -689,7 +689,7 @@ class LogicController {
             if let instructions = appState.currentInstructions {
                 // Instructions already set by UnifiedIntentEngine
             }
-            appState.setError("Modulation is not yet automated. Showing instructions only.")
+            appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
         case .applyWidening(let parameters):
@@ -697,7 +697,7 @@ class LogicController {
             if let instructions = appState.currentInstructions {
                 // Instructions already set by UnifiedIntentEngine
             }
-            appState.setError("Stereo widening is not yet automated. Showing instructions only.")
+            appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
         case .noiseReduction(let parameters):
@@ -705,7 +705,7 @@ class LogicController {
             if let instructions = appState.currentInstructions {
                 // Instructions already set by UnifiedIntentEngine
             }
-            appState.setError("Noise reduction is not yet automated. Showing instructions only.")
+            appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
         case .timeStretch(let parameters):
@@ -713,7 +713,7 @@ class LogicController {
             if let instructions = appState.currentInstructions {
                 // Instructions already set by UnifiedIntentEngine
             }
-            appState.setError("Time stretching is not yet automated. Showing instructions only.")
+            appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
         case .automateEffect(let parameters):
@@ -721,7 +721,7 @@ class LogicController {
             if let instructions = appState.currentInstructions {
                 // Instructions already set by UnifiedIntentEngine
             }
-            appState.setError("Effect automation is not yet automated. Showing instructions only.")
+            appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
         case .multiEffect(let parameters):
@@ -729,7 +729,7 @@ class LogicController {
             if let instructions = appState.currentInstructions {
                 // Instructions already set by UnifiedIntentEngine
             }
-            appState.setError("Multi-effect processing is not yet automated. Showing instructions only.")
+            appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
         case .selectNextTrack:
@@ -737,7 +737,7 @@ class LogicController {
             if let instructions = appState.currentInstructions {
                 // Instructions already set by UnifiedIntentEngine
             }
-            appState.setError("Track navigation is not yet automated. Showing instructions only.")
+            appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
         case .selectPreviousTrack:
@@ -745,7 +745,7 @@ class LogicController {
             if let instructions = appState.currentInstructions {
                 // Instructions already set by UnifiedIntentEngine
             }
-            appState.setError("Track navigation is not yet automated. Showing instructions only.")
+            appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
         case .clarify:

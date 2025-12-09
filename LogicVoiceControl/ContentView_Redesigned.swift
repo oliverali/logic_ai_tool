@@ -288,23 +288,23 @@ struct ContentView_Redesigned: View {
                         .foregroundColor(.textTertiary)
                     Spacer()
                     
-                    // Undo button
-                    if appState.canUndo {
+                    // Clear button
+                    if appState.currentIntentResponse != nil || appState.clarificationQuestion != nil {
                         Button(action: {
                             withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                logicController.undo(appState: appState)
+                                appState.clearCommandInterpretation()
                             }
                         }) {
-                            HStack(spacing: 6) {
-                                Image(systemName: "arrow.uturn.backward")
+                            HStack(spacing: 4) {
+                                Image(systemName: "xmark.circle.fill")
                                     .font(.system(size: 11, weight: .semibold))
-                                Text("UNDO")
-                                    .font(.system(size: 10, weight: .semibold, design: .default))
+                                Text("CLEAR")
+                                    .font(.system(size: 9, weight: .semibold, design: .default))
                                     .tracking(1)
                             }
                             .foregroundColor(.textSecondary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
                             .background(
                                 RoundedRectangle(cornerRadius: 6)
                                     .fill(Color.pluginElevated)
