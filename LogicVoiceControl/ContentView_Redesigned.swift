@@ -350,13 +350,14 @@ struct ContentView_Redesigned: View {
                                     .font(.system(size: 12, weight: .regular, design: .default))
                                     .foregroundColor(.textSecondary)
                                     .frame(maxWidth: .infinity, alignment: .leading)
+                                    .fixedSize(horizontal: false, vertical: true)
                                     .padding(12)
                                     .background(
                                         RoundedRectangle(cornerRadius: 8)
                                             .fill(Color.pluginElevated.opacity(0.5))
                                     )
                             }
-                            .frame(maxHeight: 120)
+                            .frame(minHeight: 40, maxHeight: 200)
                         }
                         .padding(.top, 8)
                     }
