@@ -21,11 +21,6 @@ enum InputMode {
     case typed
 }
 
-enum ExecutionMode {
-    case execute  // Execute actions in Logic Pro
-    case explain  // Show step-by-step instructions
-}
-
 class AppState: ObservableObject {
     @Published var isListening: Bool = false
     @Published var currentTranscript: String = ""
@@ -40,7 +35,8 @@ class AppState: ObservableObject {
     @Published var hasBlockingBindingFailure: Bool = false
     
     // Unified Intent Engine state
-    @Published var executionMode: ExecutionMode = .execute
+    // Execute toggle - ON means attempt execution, OFF means instructions only
+    @Published var isExecuteEnabled: Bool = true
     @Published var currentInstructions: String? = nil
     @Published var clarificationQuestion: String? = nil
     @Published var lastUserCommand: String? = nil
@@ -104,9 +100,9 @@ class AppState: ObservableObject {
         }
     }
     
-    func toggleExecutionMode() {
+    func toggleExecute() {
         DispatchQueue.main.async {
-            self.executionMode = self.executionMode == .execute ? .explain : .execute
+            self.isExecuteEnabled.toggle()
         }
     }
     

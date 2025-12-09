@@ -192,17 +192,21 @@ class DeepgramManager: NSObject, ObservableObject {
                 } else if intentResponse.action.intent == "manual_only" {
                     // Manual only - show instructions, never execute
                     appState.setStatus(.idle)
-                } else if appState.executionMode == .explain {
-                    // Explain mode - show instructions
-                    appState.setStatus(.idle)
                 } else {
-                    // Execute mode - convert to LogicAction and execute
-                    if let action = self.convertIntentToLogicAction(intentResponse) {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                            LogicController.shared.execute(action, appState: appState)
+                    // Attempt execution only if execute is enabled
+                    if appState.isExecuteEnabled {
+                        // Execute mode - convert to LogicAction and execute
+                        if let action = self.convertIntentToLogicAction(intentResponse) {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                LogicController.shared.execute(action, appState: appState)
+                            }
+                        } else {
+                            appState.setError("Could not convert intent to action")
                         }
                     } else {
-                        appState.setError("Could not convert intent to action")
+                        // Execute is OFF - just show instructions, no execution attempt
+                        appState.setStatus(.idle)
+                        appState.clearError()
                     }
                 }
                 

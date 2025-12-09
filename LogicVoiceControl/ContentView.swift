@@ -13,7 +13,6 @@ struct ContentView: View {
     @FocusState private var isTextFieldFocused: Bool
     @State private var typedInput: String = ""
     @State private var inputModeIndex: Int = 0
-    @State private var executionModeIndex: Int = 0
     @Namespace private var cardNamespace
     
     private let deepgramManager = DeepgramManager.shared
@@ -69,7 +68,7 @@ struct ContentView: View {
             
             // Validate OpenAI API key on startup
             if !ConfigLoader.shared.validateOpenAIConfig() {
-                print("WARNING: OpenAI API key not configured. Execute/Explain modes will be disabled.")
+                print("WARNING: OpenAI API key not configured. Execute mode will be disabled.")
             }
             
             // Set up window observer to ensure window becomes key when app activates
@@ -94,9 +93,6 @@ struct ContentView: View {
         .onChange(of: appState.inputMode) { newMode in
             handleModeChange(newMode)
         }
-        .onChange(of: appState.executionMode) { newMode in
-            handleExecutionModeChange(newMode)
-        }
     }
     
     // MARK: - Plugin Header
@@ -107,11 +103,6 @@ struct ContentView: View {
                 .font(.system(size: 14, weight: .bold, design: .default))
                 .tracking(2)
                 .foregroundColor(.neonCyan)
-            
-            Spacer()
-            
-            // Status LED
-            StatusLED(status: appState.systemStatus)
             
             Spacer()
             
@@ -131,19 +122,18 @@ struct ContentView: View {
                 )
                 .frame(width: 120)
                 
-                // Execution Mode
+                // Execute Toggle (ON/OFF)
                 PluginToggle(
-                    options: ["EXECUTE", "EXPLAIN"],
+                    options: ["OFF", "ON"],
                     selection: Binding(
-                        get: { executionModeIndex },
+                        get: { appState.isExecuteEnabled ? 1 : 0 },
                         set: { newValue in
-                            executionModeIndex = newValue
-                            appState.executionMode = newValue == 0 ? .execute : .explain
+                            appState.isExecuteEnabled = (newValue == 1)
                         }
                     ),
-                    accentColor: appState.executionMode == .execute ? .neonCyan : .neonAmber
+                    accentColor: appState.isExecuteEnabled ? .neonCyan : .textTertiary
                 )
-                .frame(width: 140)
+                .frame(width: 100)
                 .disabled(!ConfigLoader.shared.validateOpenAIConfig())
             }
         }
@@ -169,12 +159,16 @@ struct ContentView: View {
     private var commandEnginePanel: some View {
         PluginPanel {
             VStack(spacing: 16) {
-                // Section header
-                HStack {
+                // Section header with status indicator
+                HStack(spacing: 10) {
                     Text("COMMAND ENGINE")
                         .font(.system(size: 10, weight: .semibold, design: .default))
                         .tracking(1.5)
                         .foregroundColor(.textTertiary)
+                    
+                    // Status LED - shows processing state
+                    StatusLED(status: appState.systemStatus)
+                    
                     Spacer()
                 }
                 
@@ -255,7 +249,7 @@ struct ContentView: View {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .font(.system(size: 12))
                             .foregroundColor(.neonAmber)
-                        Text("OpenAI API key missing. Add it to Config.plist to use Execute/Explain modes.")
+                        Text("OpenAI API key missing. Add it to Config.plist to use Execute mode.")
                             .font(.system(size: 10, weight: .regular, design: .default))
                             .foregroundColor(.textTertiary)
                     }
@@ -330,9 +324,8 @@ struct ContentView: View {
                     ))
                     .matchedGeometryEffect(id: "commandCard", in: cardNamespace)
                     
-                    // Show instructions if in Explain mode or manual_only
-                    if appState.executionMode == .explain || intentResponse.action.intent == "manual_only",
-                       let instructions = appState.currentInstructions {
+                    // Always show instructions when available
+                    if let instructions = appState.currentInstructions {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
                                 Image(systemName: "list.number")
@@ -416,8 +409,8 @@ struct ContentView: View {
                     .padding(.vertical, 40)
                 }
                 
-                // Error message (only show in EXECUTE mode, not in EXPLAIN mode)
-                if let error = appState.errorMessage, appState.executionMode == .execute {
+                // Error message (show when execute is enabled)
+                if let error = appState.errorMessage, appState.isExecuteEnabled {
                     HStack(spacing: 8) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .font(.system(size: 12))
@@ -459,7 +452,6 @@ struct ContentView: View {
     // MARK: - Helper Functions
     private func setupInitialState() {
         inputModeIndex = appState.inputMode == .voice ? 0 : 1
-        executionModeIndex = appState.executionMode == .execute ? 0 : 1
         
         if appState.inputMode == .typed {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
@@ -490,17 +482,12 @@ struct ContentView: View {
         }
     }
     
-    private func handleExecutionModeChange(_ newMode: ExecutionMode) {
-        executionModeIndex = newMode == .execute ? 0 : 1
-        appState.toggleExecutionMode()
-    }
-    
     private func processInput() {
         let input = typedInput.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !input.isEmpty else { return }
         
-        // Check if Logic Pro is running (for execute mode)
-        if appState.executionMode == .execute && !logicController.checkLogicProRunning() {
+        // Check if Logic Pro is running (when execute is enabled)
+        if appState.isExecuteEnabled && !logicController.checkLogicProRunning() {
             appState.setError("Logic Pro is not running. Please open Logic Pro first.")
             return
         }
@@ -602,27 +589,30 @@ struct ContentView: View {
     }
     
     private func handleIntentResponse(_ response: UnifiedIntentResponse) {
+        // Instructions are always set in setIntentResponse, so they'll always be visible
+        
         if response.action.intent == "clarify" {
-            // Clarification needed - already handled in setIntentResponse
-            appState.setStatus(.idle)
-        } else if response.action.intent == "manual_only" {
-            // Manual only - show instructions, never execute
-            // Clear any error messages - we're just showing instructions
+            // Clarification needed - just show the question
             appState.setStatus(.idle)
             appState.clearError()
-        } else if appState.executionMode == .explain {
-            // Explain mode - show instructions only, never execute
-            // Clear any error messages (including NYI messages) - we're just showing instructions
+        } else if response.action.intent == "manual_only" {
+            // Manual only - show instructions, never execute
             appState.setStatus(.idle)
             appState.clearError()
         } else {
-            // Execute mode - convert to LogicAction and execute
-            if let action = convertIntentToLogicAction(response) {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    LogicController.shared.execute(action, appState: appState)
+            // Attempt execution only if execute is enabled
+            if appState.isExecuteEnabled {
+                if let action = convertIntentToLogicAction(response) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        LogicController.shared.execute(action, appState: appState)
+                    }
+                } else {
+                    appState.setError("Could not convert intent to action")
                 }
             } else {
-                appState.setError("Could not convert intent to action")
+                // Execute is OFF - just show instructions, no execution attempt
+                appState.setStatus(.idle)
+                appState.clearError()
             }
         }
     }
