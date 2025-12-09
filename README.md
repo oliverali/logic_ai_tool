@@ -5,7 +5,7 @@ A macOS app that allows you to control Logic Pro using natural language commands
 ## Assignment Submission Information
 
 ### Open-Source Code
-**No open-source code was imported or used in this project.** All code, architecture, and implementation are original work.
+**No open-source code was imported or used in this project.** 
 
 ### Implementation Overview
 
