@@ -2,6 +2,55 @@
 
 A macOS app that allows you to control Logic Pro using natural language commands. Features a premium DAW plugin-style UI with voice and typed input modes, powered by Deepgram speech recognition and a fine-tuned GPT-3.5-Turbo model for intent understanding.
 
+## Assignment Submission Information
+
+### Open-Source Code
+**No open-source code was imported or used in this project.** All code, architecture, and implementation are original work.
+
+### Implementation Overview
+
+This application is a complete, original implementation of a voice-controlled DAW (Digital Audio Workstation) companion app. The following components were implemented from scratch:
+
+#### Core Architecture
+- **Unified Intent Engine**: Custom-built natural language processing system that uses a fine-tuned GPT-3.5-Turbo model to parse user commands into structured actions
+- **Deepgram Integration**: Real-time speech-to-text implementation using Deepgram's WebSocket API for voice input
+- **Logic Pro Integration**: Custom HID (Human Interface Device) event system that sends keyboard commands to Logic Pro using CoreGraphics CGEvent API
+- **Keybinding Manager**: System that reads and validates Logic Pro's key bindings from macOS preferences to ensure commands execute correctly
+
+#### User Interface
+- **Premium DAW Plugin-Style UI**: Custom SwiftUI interface designed to match professional audio software aesthetics
+- **Dual Input Modes**: Voice and typed command input with seamless mode switching
+- **Real-time Feedback**: Live transcript display, command interpretation visualization, and step-by-step instruction rendering
+- **State Management**: Observable state system for managing app lifecycle, permissions, and command execution flow
+
+#### Natural Language Processing
+- **Fine-Tuned Model**: Created and trained a custom GPT-3.5-Turbo model on 330+ examples of natural language DAW commands
+- **Intent Classification**: System that maps natural language to 30+ distinct Logic Pro actions (play, stop, effects, automation, etc.)
+- **Clarification System**: Handles ambiguous commands by asking follow-up questions
+- **Instruction Generation**: Automatically generates step-by-step instructions for complex or non-automatable commands
+
+#### Command Execution
+- **Keyboard Event Injection**: Low-level keyboard event system that simulates key presses in Logic Pro
+- **Permission Management**: Handles macOS Accessibility and Input Monitoring permissions required for system-level keyboard control
+- **Logic Pro Activation**: Ensures Logic Pro is active and focused before executing commands
+- **Error Handling**: Comprehensive error handling for missing permissions, invalid commands, and API failures
+
+#### Data & Configuration
+- **Config Management**: System for securely storing and loading API keys and configuration
+- **Fine-Tuning Pipeline**: Python scripts for dataset preparation, model fine-tuning, and deployment
+- **Training Dataset**: Curated dataset of 330+ natural language command examples with structured responses
+
+### Technical Implementation Details
+
+All code was written in Swift using:
+- **SwiftUI** for the user interface
+- **AppKit** for macOS integration
+- **CoreGraphics** for keyboard event injection
+- **URLSession** for API communication (Deepgram WebSocket, OpenAI REST)
+- **Foundation** for data structures and JSON parsing
+
+The application integrates with external APIs (Deepgram for speech recognition, OpenAI for language understanding) but all integration code, error handling, and business logic are original implementations.
+
 ## ⚠️ Important: Project Structure Change
 
 **This project has been converted from a Swift Package to a proper macOS App bundle (`.app`).** This is required for the app to request macOS Accessibility and Input Monitoring permissions, which are necessary for sending keyboard events to Logic Pro.
