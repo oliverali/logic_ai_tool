@@ -31,7 +31,7 @@ source ~/.zshrc
 **Note:** OpenAI CLI v2.9.0+ uses `openai api` subcommands.
 
 ```bash
-cd /Users/oliverali/Documents/GitHub/logic_ai_tool
+cd /Users/oliverali/Documents/GitHub/LogicGPT
 openai api files.create \
   -f model/finetune_dataset.jsonl \
   -p fine-tune

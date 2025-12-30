@@ -88,7 +88,7 @@ After granting permissions:
 ## Project Structure
 
 ```
-logic_ai_tool/
+LogicGPT/
 ├── LogicGPT.xcodeproj/     # Xcode project file
 │   ├── project.pbxproj              # Project configuration
 │   └── xcshareddata/

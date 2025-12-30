@@ -1102,7 +1102,7 @@ enum LogicAction: Equatable {
 1. **Clone Repository**
    ```bash
    git clone <repository-url>
-   cd logic_ai_tool
+   cd LogicGPT
    ```
 
 2. **Configure API Key**
@@ -1127,7 +1127,7 @@ enum LogicAction: Equatable {
 ### Project Structure
 
 ```
-logic_ai_tool/
+LogicGPT/
 ├── LogicGPT.xcodeproj/    # Xcode project
 ├── LogicGPT/               # Source code
 │   ├── LogicGPTApp.swift
