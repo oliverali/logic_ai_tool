@@ -1,4 +1,4 @@
-# LogicVoiceControl - Technical Documentation
+# LogicGPT - Technical Documentation
 
 ## Table of Contents
 1. [Overview](#overview)
@@ -17,21 +17,31 @@
 
 ## Overview
 
-**LogicVoiceControl** is a macOS application that enables voice and typed command control of Logic Pro X. The app uses real-time speech-to-text via Deepgram's streaming API and translates natural language commands into keyboard events that control Logic Pro.
+**LogicGPT** is a macOS application that enables voice and typed command control of Logic Pro X using natural language. The app features a premium DAW plugin-style interface and uses a fine-tuned GPT-3.5-Turbo model for intent understanding, combined with Deepgram's streaming API for real-time speech recognition.
 
 ### Key Features
-- **Voice Control**: Real-time speech recognition using Deepgram streaming API
-- **Typed Commands**: Manual text input for precise command entry
+- **Premium DAW Plugin-Style UI**: Modern dark-themed interface with neon accents, status LEDs, and professional audio software aesthetics
+- **Dual Input Modes**: Voice (real-time speech recognition) and typed command entry
+- **Fine-Tuned GPT Model**: Custom-trained GPT-3.5-Turbo model (330+ examples) for natural language understanding
+- **Unified Intent Engine**: Intelligent command parsing that handles 30+ distinct intents with clarification support
+- **Instruction Generation**: Automatically generates step-by-step instructions for complex or non-automatable commands
 - **Adaptive Key Bindings**: Automatically reads user's Logic Pro keyboard shortcuts from preferences
 - **HID-Level CGEvent Injection**: Direct HID-level keyboard event injection for reliable DAW control
-- **Command Parsing**: Natural language parsing with regex pattern matching
-- **Undo Support**: Tracks last action for undo functionality
+- **Execute/Explain Modes**: Toggle between executing commands or showing instructions only
+- **Clear Command State**: Reset command interpretation with a single button
 
-### Supported Commands
-- **Transport**: Play, Stop, Record
-- **Track Control**: Mute/Unmute, Solo/Unsolo (tracks 1-9)
-- **Volume**: Set volume (partially implemented)
-- **Undo**: Undo last action
+### Supported Intents (30+)
+- **Transport**: play, stop, record, undo
+- **Track Control**: mute, solo, select_next_track, select_previous_track
+- **Volume**: adjust_volume
+- **Effects**: apply_reverb, apply_eq, apply_compression, apply_delay, apply_saturation
+- **Modulation**: apply_chorus, apply_modulation, apply_widening
+- **Filtering**: apply_lowpass_filter, apply_highpass_filter
+- **Panning**: adjust_pan, adjust_stereo_width
+- **Processing**: enhance_transients, quantize, quantize_region, noise_reduction, time_stretch
+- **Automation**: automate_effect (unified automation for filter/volume/pan)
+- **Multi-Effect**: multi_effect (combines multiple effects in one command)
+- **Special**: clarify (asks for clarification), manual_only (shows instructions only)
 
 ---
 
@@ -57,21 +67,35 @@
   - Model: `nova-2`
   - Format: Linear16 PCM, 16kHz, mono
   - Protocol: WebSocket (WSS)
+- **OpenAI GPT-3.5-Turbo API**: Natural language understanding
+  - Base model: `gpt-3.5-turbo`
+  - Fine-tuned model: Custom model trained on 330+ examples
+  - Model ID stored in `Config/finetuned_model.txt`
+  - Falls back to base model if fine-tuned model not found
+  - JSON response format for structured output
 
 ### Project Structure
 ```
 LogicVoiceControl/
-├── LogicVoiceControlApp.swift    # App entry point & lifecycle
-├── ContentView.swift               # Main UI view
+├── LogicVoiceControlApp.swift      # App entry point & lifecycle
+├── ContentView.swift               # Main UI view (premium DAW plugin-style)
 ├── AppState.swift                  # Observable state management
-├── DeepgramManager.swift          # Speech-to-text service
-├── CommandParser.swift             # Natural language parsing
-├── LogicController.swift          # Logic Pro control execution
-├── LogicKeybindingManager.swift   # Key binding management
+├── DeepgramManager.swift           # Speech-to-text service
+├── CommandParser.swift             # Fallback regex-based parsing
+├── UnifiedIntentEngine.swift       # GPT-powered intent parsing engine
+├── LogicController.swift           # Logic Pro control execution
+├── LogicKeybindingManager.swift    # Key binding management
 ├── ConfigLoader.swift              # Configuration loading
 ├── Models/
-│   └── LogicAction.swift          # Command action enum
-├── Config.plist                    # Deepgram API key
+│   ├── LogicAction.swift           # Command action enum (30+ cases)
+│   ├── UnifiedIntent.swift         # Intent response models
+│   └── UnifiedIntentEngine.swift   # Intent engine models
+├── Prompts/
+│   └── UnifiedEnginePrompt.swift   # System prompt for GPT model
+├── UI/
+│   ├── PluginColors.swift          # Color palette and gradients
+│   └── PluginComponents.swift      # Reusable UI components
+├── Config.plist                    # API keys (Deepgram, OpenAI)
 ├── Info.plist                      # App metadata & permissions
 └── LogicVoiceControl.entitlements  # App capabilities
 ```
@@ -83,36 +107,51 @@ LogicVoiceControl/
 ### High-Level Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                    LogicVoiceControl App                     │
-├─────────────────────────────────────────────────────────────┤
-│                                                               │
-│  ┌──────────────┐         ┌──────────────┐                  │
-│  │  ContentView │────────▶│   AppState   │                  │
-│  │  (SwiftUI)   │◀────────│ (Observable) │                  │
-│  └──────┬───────┘         └──────┬───────┘                  │
-│         │                        │                           │
-│         │                        │                           │
-│  ┌──────▼──────────┐    ┌───────▼──────────┐               │
-│  │ DeepgramManager │    │ CommandParser    │                │
-│  │                 │    │                  │                │
-│  │ • Audio Capture│    │ • Pattern Match  │                │
-│  │ • WebSocket    │    │ • Regex Parse    │                │
-│  │ • Streaming    │    │ • Action Mapping │                │
-│  └──────┬─────────┘    └───────┬──────────┘               │
-│         │                       │                            │
-│         │                       │                            │
-│         └───────────┬───────────┘                            │
-│                     │                                        │
-│              ┌──────▼──────────┐                            │
-│              │ LogicController │                            │
-│              │                 │                            │
-│              │ • CGEvent      │                            │
-│              │ • Key Bindings │                            │
-│              │ • Activation   │                            │
-│              └─────────────────┘                            │
-│                                                               │
-└───────────────────────────┬─────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│                        LogicGPT App                              │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                   │
+│  ┌──────────────────┐         ┌──────────────────┐             │
+│  │   ContentView     │────────▶│    AppState       │             │
+│  │ (Premium DAW UI)  │◀────────│  (Observable)    │             │
+│  │                  │         │                   │             │
+│  │ • Voice/Typed    │         │ • Status          │             │
+│  │ • Execute Toggle │         │ • Transcript      │             │
+│  │ • Status LED     │         │ • Intent Response │             │
+│  │ • Instructions   │         │ • Instructions   │             │
+│  └──────┬───────────┘         └──────┬───────────┘             │
+│         │                             │                          │
+│         │                             │                          │
+│  ┌──────▼──────────┐    ┌─────────────▼──────────┐              │
+│  │DeepgramManager  │    │ UnifiedIntentEngine    │              │
+│  │                 │    │                       │              │
+│  │ • Audio Capture │    │ • GPT-3.5-Turbo API   │              │
+│  │ • WebSocket     │    │ • Fine-tuned Model    │              │
+│  │ • Streaming     │    │ • Intent Parsing      │              │
+│  └──────┬──────────┘    │ • Instruction Gen     │              │
+│         │               │ • Clarification        │              │
+│         │               └───────────┬────────────┘              │
+│         │                          │                            │
+│         │               ┌───────────▼────────────┐              │
+│         │               │   CommandParser        │              │
+│         │               │   (Fallback)           │              │
+│         │               │                        │              │
+│         │               │ • Regex Patterns       │              │
+│         │               │ • Basic Commands       │              │
+│         │               └───────────┬────────────┘              │
+│         │                          │                            │
+│         └──────────────┬───────────┘                            │
+│                        │                                        │
+│                 ┌──────▼──────────┐                            │
+│                 │ LogicController │                            │
+│                 │                 │                            │
+│                 │ • CGEvent      │                            │
+│                 │ • Key Bindings │                            │
+│                 │ • Activation   │                            │
+│                 │ • Track Nav    │                            │
+│                 └─────────────────┘                            │
+│                                                                   │
+└───────────────────────────┬───────────────────────────────────┘
                             │
                             ▼
                     ┌───────────────┐
@@ -172,32 +211,48 @@ struct LogicVoiceControlApp: App {
 ---
 
 ### 2. ContentView.swift
-**Purpose**: Main user interface
+**Purpose**: Premium DAW plugin-style user interface
 
 **Key Features**:
-- Dual input modes: Voice and Typed
-- Real-time status indicators
-- Transcript display
-- Control buttons (Listen, Undo, Retry)
-- Error message display
+- **Premium Design**: Dark theme with neon accent colors (cyan, purple, amber)
+- **Dual Input Modes**: Voice and Typed with seamless switching
+- **Execute Toggle**: ON/OFF toggle for execution mode (execute vs instructions only)
+- **Status LED**: Real-time visual status indicator (idle, listening, processing, executing, error)
+- **Command Engine Panel**: Input field with glowing focus effect
+- **Command Interpretation Panel**: Shows parsed command with icon and category color
+- **Instructions Display**: Expandable text area for step-by-step instructions
+- **Clear Button**: Resets command interpretation state
+- **Error Display**: Prominent error messages with icons
+- **Clarification UI**: Special interface for follow-up questions
 
 **State Management**:
 - Uses `@StateObject` for `AppState`
 - Uses `@FocusState` for text field focus
 - Uses `@State` for local UI state
+- Uses `@Namespace` for matched geometry effects
 
 **Key Functions**:
 - `toggleListening()`: Start/stop voice capture
-- `processTypedInput()`: Parse and execute typed commands
+- `processInput()`: Process typed commands via Unified Intent Engine
+- `processClarificationInput()`: Handle clarification responses
+- `handleIntentResponse()`: Process UnifiedIntentResponse and execute if enabled
+- `convertIntentToLogicAction()`: Convert intent to LogicAction for execution
 - `activateAppAndFocus()`: Ensure window is key and focused
 - `handleModeChange()`: Switch between voice/typed modes
 
-**UI Components**:
-- Status indicator (colored circle)
-- Input mode picker (segmented control)
-- Text field (typed mode)
-- Transcript scroll view
-- Control buttons
+**UI Components** (from PluginComponents.swift):
+- `PluginToggle`: Glassy toggle switch for mode selection
+- `StatusLED`: Pulsing status indicator with color coding
+- `TransportButton`: Circular button with neon glow effect
+- `CommandCard`: Command display with icon and category color
+- `GlowingTextField`: Text input with focus glow effect
+- `PluginPanel`: Container with glassmorphism styling
+
+**Color System** (from PluginColors.swift):
+- Category colors: Transport (cyan), Editing (orange), Effects (purple), Processing (amber)
+- Status colors: Idle (gray), Listening (magenta), Processing (cyan), Error (red)
+- Text colors: Primary, Secondary, Tertiary with proper contrast
+- Background gradients: Plugin background, panel, card, elevated surfaces
 
 ---
 
@@ -213,6 +268,12 @@ struct LogicVoiceControlApp: App {
 @Published var lastAction: LogicAction?
 @Published var canUndo: Bool
 @Published var inputMode: InputMode
+@Published var isExecuteEnabled: Bool          // Execute toggle state
+@Published var currentInstructions: String?    // Generated instructions
+@Published var clarificationQuestion: String?  // Clarification prompt
+@Published var lastUserCommand: String?        // Last command for context
+@Published var currentIntentResponse: UnifiedIntentResponse?  // Current parsed intent
+@Published var hasBlockingBindingFailure: Bool // Permission/binding errors
 ```
 
 **State Machine**:
@@ -232,6 +293,10 @@ error ←───────────────────────�
 - `setError(_:)`: Set error state and message
 - `setLastAction(_:)`: Track last executed action
 - `clearLastAction()`: Clear undo state
+- `setIntentResponse(_:)`: Set UnifiedIntentResponse and handle clarification
+- `clearCommandInterpretation()`: Clear intent response, instructions, and errors
+- `clearClarificationState()`: Clear clarification question
+- `toggleExecute()`: Toggle execution mode
 
 ---
 
@@ -282,8 +347,45 @@ Audio Input → AVAudioEngine → Format Conversion → WebSocket → Deepgram
 
 ---
 
-### 5. CommandParser.swift
-**Purpose**: Parse natural language into `LogicAction` commands
+### 5. UnifiedIntentEngine.swift
+**Purpose**: GPT-powered natural language intent parsing and instruction generation
+
+**Architecture**:
+- Uses OpenAI GPT-3.5-Turbo API (fine-tuned model preferred)
+- Structured JSON response format
+- Handles clarification requests
+- Generates step-by-step instructions for complex commands
+
+**Key Features**:
+- **Fine-Tuned Model**: Custom GPT-3.5-Turbo model trained on 330+ examples
+- **Intent Classification**: Maps natural language to 30+ distinct intents
+- **Instruction Generation**: Automatically creates actionable step-by-step instructions
+- **Clarification System**: Asks follow-up questions for ambiguous commands
+- **Manual-Only Mode**: Returns instructions without execution for non-automatable commands
+- **Error Handling**: Retry logic for malformed JSON responses
+
+**Response Structure**:
+```swift
+struct UnifiedIntentResponse {
+    let action: IntentAction      // Intent + parameters
+    let instructions: String      // Step-by-step instructions or clarification question
+}
+```
+
+**Key Methods**:
+- `parseIntent(input:lastUserCommand:completion:)`: Main parsing entry point
+- `makeAPIRequest(...)`: Handles API communication with retry logic
+- `extractJSON(from:)`: Extracts JSON from markdown code blocks
+
+**Model Configuration**:
+- Base model: `gpt-3.5-turbo`
+- Fine-tuned model: Loaded from `Config/finetuned_model.txt`
+- Temperature: 0.5
+- Max tokens: 500
+- Response format: JSON object
+
+### 6. CommandParser.swift
+**Purpose**: Fallback regex-based parsing for basic commands (used when OpenAI API unavailable)
 
 **Parsing Strategy** (in order):
 
@@ -321,9 +423,11 @@ Audio Input → AVAudioEngine → Format Conversion → WebSocket → Deepgram
 - `parseCommand(from:)`: Parse single command
 - `parseCommands(from:)`: Parse multiple commands (sentence splitting)
 
+**Note**: This is a fallback parser. The primary parsing is done by `UnifiedIntentEngine`.
+
 ---
 
-### 6. LogicController.swift
+### 7. LogicController.swift
 **Purpose**: Execute commands by injecting HID-level keyboard events into Logic Pro
 
 **Core Architecture**:
@@ -471,7 +575,7 @@ case .mute(let track):
 
 ---
 
-### 7. LogicKeybindingManager.swift
+### 8. LogicKeybindingManager.swift
 **Purpose**: Dynamically load and manage Logic Pro keyboard shortcuts with source tracking
 
 **Key Features**:
@@ -569,21 +673,62 @@ If preferences unavailable, uses Logic Pro defaults:
 
 ---
 
-### 8. LogicAction.swift
+### 9. LogicAction.swift
 **Purpose**: Type-safe representation of Logic Pro commands
 
-**Enum Cases**:
+**Enum Cases** (30+ total):
 ```swift
 enum LogicAction: Equatable {
+    // Transport
     case play
     case stop
     case record
+    case undo
+    
+    // Track Control
     case mute(track: Int)
     case unmute(track: Int)
     case solo(track: Int)
     case unsolo(track: Int)
     case setVolume(track: Int, level: Float)
-    case undo
+    case selectNextTrack
+    case selectPreviousTrack
+    
+    // Effects (with parameters)
+    case applyReverb(parameters: [String: String]?)
+    case applyEQ(parameters: [String: String]?)
+    case applyCompression(parameters: [String: String]?)
+    case applyDelay(parameters: [String: String]?)
+    case applySaturation(parameters: [String: String]?)
+    case applyChorus(parameters: [String: String]?)
+    case applyModulation(parameters: [String: String]?)
+    case applyWidening(parameters: [String: String]?)
+    
+    // Filtering
+    case applyLowpassFilter(parameters: [String: String]?)
+    case applyHighpassFilter(parameters: [String: String]?)
+    
+    // Panning & Stereo
+    case adjustPan(parameters: [String: String]?)
+    case adjustStereoWidth(parameters: [String: String]?)
+    
+    // Processing
+    case enhanceTransients(parameters: [String: String]?)
+    case quantize(parameters: [String: String]?)
+    case quantizeRegion(parameters: [String: String]?)
+    case adjustVolume(parameters: [String: String]?)
+    case noiseReduction(parameters: [String: String]?)
+    case timeStretch(parameters: [String: String]?)
+    
+    // Automation
+    case automateEffect(parameters: [String: String]?)
+    
+    // Multi-effect
+    case multiEffect(parameters: [String: String]?)
+    
+    // Special
+    case clarify
+    case manualOnly
 }
 ```
 
@@ -591,27 +736,99 @@ enum LogicAction: Equatable {
 - `description`: Human-readable string representation
 
 **Usage**:
-- Created by `CommandParser`
+- Created by `UnifiedIntentEngine` (primary) or `CommandParser` (fallback)
+- Converted from `UnifiedIntentResponse` in `ContentView.convertIntentToLogicAction()`
 - Executed by `LogicController`
 - Tracked in `AppState` for undo
 
 ---
 
-### 9. ConfigLoader.swift
-**Purpose**: Load configuration from `Config.plist`
+### 10. ConfigLoader.swift
+**Purpose**: Load configuration from `Config.plist` and model configuration
 
 **Configuration**:
-- `DeepgramAPIKey`: API key for Deepgram service
+- `DeepgramAPIKey`: API key for Deepgram speech recognition service
+- `OpenAIAPIKey`: API key for OpenAI GPT-3.5-Turbo API
 
 **Loading Strategy**:
 1. Try `Bundle.main` (app bundle)
 2. Try source directory (development)
 3. Try executable directory (SwiftPM builds)
 4. Try Resources subdirectory
+5. Try project root relative paths
 
 **Key Methods**:
-- `getDeepgramAPIKey()`: Get API key
-- `validateConfig()`: Validate configuration exists
+- `getDeepgramAPIKey()`: Get Deepgram API key
+- `getOpenAIAPIKey()`: Get OpenAI API key
+- `validateConfig()`: Validate Deepgram configuration exists
+- `validateOpenAIConfig()`: Validate OpenAI configuration exists
+- `getFinetunedModelName()`: Load fine-tuned model ID from `Config/finetuned_model.txt`
+  - Returns model ID string if file exists
+  - Returns nil if file not found (falls back to base model)
+
+### 11. UnifiedEnginePrompt.swift
+**Purpose**: System prompt for GPT-3.5-Turbo fine-tuned model
+
+**Key Features**:
+- **Locked Prompt**: Never user-updatable or stored in config
+- **Mode-Agnostic**: Works for both execute and explain modes
+- **Structured Output**: Enforces JSON response format
+- **Intent Classification**: Maps natural language to 30+ intents
+- **Instruction Generation**: Generates actionable step-by-step instructions
+- **Clarification Handling**: Detects ambiguous commands and requests clarification
+
+**Prompt Structure**:
+- System message defining engine behavior
+- Intent definitions with parameters
+- Instruction format requirements
+- Clarification guidelines
+- Error handling rules
+
+**Response Format**:
+```json
+{
+  "action": {
+    "intent": "apply_reverb",
+    "target": "selected_track",
+    "parameters": {"amount": "medium"}
+  },
+  "instructions": "To add reverb:\n1. Select the track.\n2. Add Reverb plugin..."
+}
+```
+
+### 12. PluginColors.swift
+**Purpose**: Color palette and gradient definitions for premium DAW plugin-style UI
+
+**Color Categories**:
+- **Status Colors**: Idle, Listening, Processing, Executing, Error
+- **Category Colors**: Transport (cyan), Editing (orange), Effects (purple), Processing (amber)
+- **Text Colors**: Primary, Secondary, Tertiary with proper contrast
+- **Background Colors**: Plugin background, panel, card, elevated surfaces
+- **Neon Accents**: Cyan, Purple, Magenta, Amber for highlights
+
+**Gradients**:
+- Plugin background gradient
+- Panel overlays
+- Button highlights
+- Status indicators
+
+### 13. PluginComponents.swift
+**Purpose**: Reusable UI components for premium DAW plugin-style interface
+
+**Components**:
+- **PluginToggle**: Glassy toggle switch with accent colors
+- **StatusLED**: Pulsing status indicator with color coding
+- **TransportButton**: Circular button with neon glow effect
+- **CommandCard**: Command display with icon and category color
+- **GlowingTextField**: Text input with focus glow effect (no focus ring)
+- **PluginPanel**: Container with glassmorphism styling
+- **TextFieldNoFocusRing**: Custom NSTextField wrapper that disables macOS focus ring
+
+**Design Principles**:
+- Dark theme with neon accents
+- Glassmorphism effects
+- Smooth animations
+- Professional audio software aesthetics
 
 ---
 
@@ -625,12 +842,24 @@ enum LogicAction: Equatable {
 3. Audio converted to 16kHz mono PCM
 4. Audio sent via WebSocket to Deepgram
 5. Deepgram returns transcript (interim/final)
-6. Transcript displayed in UI
-7. Final transcript → CommandParser
-8. CommandParser → LogicAction
-9. LogicAction → LogicController.execute()
-10. LogicController:
-    a. Verifies Logic Pro is running
+6. Transcript displayed in UI (interim results shown live)
+7. Final transcript → UnifiedIntentEngine.parseIntent()
+8. UnifiedIntentEngine:
+   a. Checks OpenAI API key
+   b. Builds conversation context with system prompt
+   c. Sends request to GPT-3.5-Turbo (fine-tuned model if available)
+   d. Receives structured JSON response
+   e. Parses UnifiedIntentResponse (intent + instructions)
+   f. Handles clarification requests if needed
+9. UnifiedIntentResponse → AppState.setIntentResponse()
+10. ContentView.handleIntentResponse():
+    a. If clarification needed: Shows clarification UI
+    b. If manual_only: Shows instructions only (no execution)
+    c. If execute enabled: Converts intent to LogicAction
+    d. If execute disabled: Shows instructions only
+11. LogicAction → LogicController.execute()
+12. LogicController:
+    a. Verifies Logic Pro is running (if execute enabled)
     b. Verifies permissions (Accessibility/Input Monitoring)
     c. Activates Logic Pro (focusLogic) with exact bundle ID "com.apple.logic10"
     d. Waits 300ms for Logic Pro to become active
@@ -648,22 +877,30 @@ enum LogicAction: Equatable {
     l. Sends HID-level CGEvent keyboard event via .cghidEventTap
     m. Waits 30ms between key down/up
     n. Releases all modifiers after sending key (if modifiers used)
-11. Logic Pro receives HID keyboard event
-12. Action executed in Logic Pro
-13. AppState updated (status, lastAction)
-14. UI reflects new state
+    o. For non-automatable commands: Shows error "I am unable to execute..."
+13. Logic Pro receives HID keyboard event (if executed)
+14. Action executed in Logic Pro (if executed)
+15. AppState updated (status, lastAction, instructions)
+16. UI reflects new state (command card, instructions, error messages)
 ```
 
 ### Typed Command Flow
 
 ```
-1. User types command → TextField
-2. User presses Enter or clicks Send
-3. processTypedInput() called
-4. Text → CommandParser.parseCommand()
-5. CommandParser → LogicAction
-6. LogicAction → LogicController.execute()
-7. (Same as voice flow steps 10-14)
+1. User types command → GlowingTextField
+2. User presses Enter (⌘↩) or clicks TransportButton
+3. processInput() called
+4. Text → UnifiedIntentEngine.parseIntent()
+5. (Same as voice flow steps 8-16)
+```
+
+### Fallback Flow (OpenAI API Unavailable)
+
+```
+1. User input → CommandParser.parseCommand() (regex fallback)
+2. CommandParser → LogicAction (basic commands only)
+3. LogicAction → LogicController.execute()
+4. (Same execution flow as above)
 ```
 
 ### Undo Flow
@@ -776,14 +1013,21 @@ enum LogicAction: Equatable {
 ```xml
 <dict>
     <key>DeepgramAPIKey</key>
-    <string>YOUR_API_KEY_HERE</string>
+    <string>YOUR_DEEPGRAM_API_KEY_HERE</string>
+    <key>OpenAIAPIKey</key>
+    <string>YOUR_OPENAI_API_KEY_HERE</string>
 </dict>
 ```
 
 **Setup**:
-1. Get API key from [Deepgram](https://www.deepgram.com/)
-2. Replace `YOUR_API_KEY_HERE` with actual key
-3. Ensure file is included in app bundle
+1. Get Deepgram API key from [Deepgram](https://www.deepgram.com/)
+2. Get OpenAI API key from [OpenAI](https://platform.openai.com/)
+3. Replace placeholders with actual keys
+4. Ensure file is included in app bundle
+
+**Note**: Both API keys are required for full functionality:
+- Deepgram: Required for voice input mode
+- OpenAI: Required for Unified Intent Engine (natural language understanding)
 
 ### Info.plist
 **Purpose**: App metadata and permission descriptions
@@ -800,11 +1044,13 @@ enum LogicAction: Equatable {
 **Key Entries**:
 - `com.apple.security.device.microphone`: Microphone access
 - `com.apple.security.app-sandbox`: `false` (required for CGEvent)
+- `com.apple.security.network.client`: Network access (for APIs)
 
 **Important**: App is NOT sandboxed. This is required for:
 - CGEvent keyboard injection
 - Reading Logic Pro preferences
 - Input monitoring
+- Network access to Deepgram and OpenAI APIs
 
 ---
 
@@ -947,45 +1193,62 @@ class Manager {
 
 ### Potential Enhancements
 
-1. **More Commands**
-   - Loop toggle
-   - Metronome toggle
-   - Zoom controls
-   - Track selection by name
+1. **Command Automation**
+   - Implement automation for currently instruction-only effects
+   - Add support for more complex automation curves
+   - Multi-track operations
 
-2. **Improved Parsing**
-   - Natural language understanding
-   - Context awareness
-   - Multi-step commands
+2. **Natural Language Understanding**
+   - Context awareness across multiple commands
+   - Multi-step command sequences
+   - Reference previous commands ("do that again", "undo that")
 
 3. **UI Improvements**
-   - Command history
-   - Customizable shortcuts
-   - Visual feedback for actions
+   - Command history with undo/redo
+   - Customizable UI themes
+   - Visual feedback for executed actions
+   - Command suggestions/autocomplete
 
 4. **Reliability**
-   - Retry logic for failed commands
+   - Retry logic for failed API calls
    - Connection recovery for WebSocket
-   - Better error messages
+   - Offline mode with cached responses
+   - Better error recovery
 
 5. **Performance**
    - Audio buffering optimization
-   - Reduced latency
+   - Reduced API latency
    - Background processing
+   - Response caching
+
+6. **Advanced Features**
+   - Track selection by name
+   - Loop toggle, Metronome toggle
+   - Zoom controls
+   - Project navigation commands
+   - Plugin management
 
 ### Technical Debt
-- Volume control not fully implemented
+- Many effects show instructions only (need automation implementation)
 - No command history
-- Limited error recovery
-- Hard-coded command IDs in LogicKeybindingManager
+- Limited error recovery for API failures
+- Hard-coded command ID ranges in LogicKeybindingManager
+- Fine-tuned model requires manual training and deployment
 
 ### Known Limitations
-- Requires Logic Pro to be running
+- Requires Logic Pro to be running (for EXECUTE mode)
 - Requires manual permission setup (Accessibility and Input Monitoring)
-- No support for Logic Pro Remote
-- Limited to tracks 1-9
+- Requires OpenAI API key for full functionality (falls back to basic regex parsing)
+- Limited to tracks 1-9 (relative navigation)
 - No support for custom track names
-- Volume control not fully implemented (requires UI scripting)
+- Many effects show instructions only (not yet automated):
+  - Low-pass filter, High-pass filter
+  - Pan adjustment, Stereo width
+  - Delay, Saturation, Chorus, Modulation
+  - Widening, Noise reduction, Time stretch
+  - Effect automation, Multi-effect processing
+- Track navigation requires user to bind "Select Previous Track" and "Select Next Track" in Logic Pro
+- Fine-tuned model requires training dataset and OpenAI fine-tuning API access
 
 ### Recent Improvements (2024)
 - **HID-Level Event Injection**: Switched from `.cgAnnotatedSessionEventTap` to `.cghidEventTap` for better DAW compatibility
@@ -1094,12 +1357,24 @@ The app logs detailed information about HID event delivery:
 ---
 
 **Last Updated**: 2024-12-19
-**Version**: 1.1
+**Version**: 2.0
 **Maintainer**: Development Team
 
 ---
 
 ## Change Log
+
+### Version 2.0 (2024-12-19)
+- **Unified Intent Engine**: GPT-3.5-Turbo powered natural language understanding
+- **Fine-Tuned Model**: Custom-trained model on 330+ examples
+- **Premium DAW UI**: Complete redesign with plugin-style interface
+- **30+ Supported Intents**: Expanded from basic commands to comprehensive effect and automation support
+- **Instruction Generation**: Automatic step-by-step instruction generation
+- **Clarification System**: Handles ambiguous commands with follow-up questions
+- **Execute/Explain Modes**: Toggle between execution and instruction-only modes
+- **Clear Command State**: Reset command interpretation with single button
+- **Enhanced Error Handling**: Better error messages and recovery
+- **OpenAI Integration**: Full API integration with retry logic and JSON parsing
 
 ### Version 1.1 (2024-12-19)
 - **Relative Track Navigation**: Switched from direct track selection to relative navigation using Previous/Next Track commands
@@ -1113,4 +1388,5 @@ The app logs detailed information about HID event delivery:
 - Direct track selection support
 - Deepgram streaming integration
 - Adaptive key binding management
+- Basic regex-based command parsing
 
