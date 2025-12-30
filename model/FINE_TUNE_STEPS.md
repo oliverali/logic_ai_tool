@@ -104,7 +104,7 @@ ft:gpt-3.5-turbo:<org>:<id>:logic-voice-control
 
 ### 8. Update UnifiedIntentEngine
 
-1. Open `LogicVoiceControl/UnifiedIntentEngine.swift`
+1. Open `LogicGPT/UnifiedIntentEngine.swift`
 2. Find the line: `private let model = "gpt-4o-mini"`
 3. Replace with your fine-tuned model ID:
    ```swift

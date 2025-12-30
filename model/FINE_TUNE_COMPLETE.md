@@ -16,7 +16,7 @@
 
 The fine-tuned model has been integrated into your app:
 
-**File Updated:** `LogicVoiceControl/UnifiedIntentEngine.swift`
+**File Updated:** `LogicGPT/UnifiedIntentEngine.swift`
 - Changed from: `gpt-4o-mini` (base model)
 - Changed to: `ft:gpt-3.5-turbo-0125:personal:logic-voice-control:CkLgyW6J` (fine-tuned model)
 
@@ -25,7 +25,7 @@ The fine-tuned model has been integrated into your app:
 1. **Build and test your app:**
    ```bash
    # Open in Xcode and build
-   open LogicVoiceControl.xcodeproj
+   open LogicGPT.xcodeproj
    ```
 
 2. **Test with your dataset examples:**
@@ -54,7 +54,7 @@ The model should now:
 ## Rollback (if needed)
 
 If you need to switch back to the base model temporarily:
-1. Open `LogicVoiceControl/UnifiedIntentEngine.swift`
+1. Open `LogicGPT/UnifiedIntentEngine.swift`
 2. Change `model` back to `"gpt-4o-mini"` or `"gpt-3.5-turbo"`
 
 ## Cost

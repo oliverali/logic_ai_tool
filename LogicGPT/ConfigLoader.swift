@@ -46,7 +46,7 @@ class ConfigLoader {
                 // Try going up to project root
                 let parentDir = (executableDir as NSString).deletingLastPathComponent
                 let projectRoot = (parentDir as NSString).deletingLastPathComponent
-                let possiblePath3 = (projectRoot as NSString).appendingPathComponent("LogicVoiceControl/Config.plist")
+                let possiblePath3 = (projectRoot as NSString).appendingPathComponent("LogicGPT/Config.plist")
                 
                 for path in [possiblePath1, possiblePath2, possiblePath3] {
                     if FileManager.default.fileExists(atPath: path) {

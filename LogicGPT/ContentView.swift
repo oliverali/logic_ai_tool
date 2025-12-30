@@ -1,5 +1,5 @@
 //
-//  ContentView_Redesigned.swift
+//  ContentView.swift
 //  LogicGPT
 //
 //  Premium DAW plugin-style UI redesign
@@ -8,7 +8,7 @@
 import SwiftUI
 import AppKit
 
-struct ContentView_Redesigned: View {
+struct ContentView: View {
     @StateObject private var appState = AppState()
     @FocusState private var isTextFieldFocused: Bool
     @State private var typedInput: String = ""
@@ -68,7 +68,7 @@ struct ContentView_Redesigned: View {
             
             // Validate OpenAI API key on startup
             if !ConfigLoader.shared.validateOpenAIConfig() {
-                print("WARNING: OpenAI API key not configured. Execute/Explain modes will be disabled.")
+                print("WARNING: OpenAI API key not configured. Execute mode will be disabled.")
             }
             
             // Set up window observer to ensure window becomes key when app activates
@@ -103,11 +103,6 @@ struct ContentView_Redesigned: View {
                 .font(.system(size: 14, weight: .bold, design: .default))
                 .tracking(2)
                 .foregroundColor(.neonCyan)
-            
-            Spacer()
-            
-            // Status LED
-            StatusLED(status: appState.systemStatus)
             
             Spacer()
             
@@ -171,12 +166,16 @@ struct ContentView_Redesigned: View {
     private var commandEnginePanel: some View {
         PluginPanel {
             VStack(spacing: 16) {
-                // Section header
-                HStack {
+                // Section header with status indicator
+                HStack(spacing: 10) {
                     Text("COMMAND ENGINE")
                         .font(.system(size: 10, weight: .semibold, design: .default))
                         .tracking(1.5)
                         .foregroundColor(.textTertiary)
+                    
+                    // Status LED - shows processing state
+                    StatusLED(status: appState.systemStatus)
+                    
                     Spacer()
                 }
                 
@@ -188,11 +187,11 @@ struct ContentView_Redesigned: View {
                                 ? "Provide clarification..."
                                 : "Enter command (e.g., 'play', 'mute track 1')",
                             text: $typedInput,
-                            isFocused: $isTextFieldFocused
+                            isFocused: $isTextFieldFocused,
+                            onSubmit: {
+                                processInput()
+                            }
                         )
-                        .onSubmit {
-                            processInput()
-                        }
                         
                         TransportButton(icon: "arrow.right.circle.fill") {
                             processInput()
@@ -257,7 +256,7 @@ struct ContentView_Redesigned: View {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .font(.system(size: 12))
                             .foregroundColor(.neonAmber)
-                        Text("OpenAI API key missing. Add it to Config.plist to use Execute/Explain modes.")
+                        Text("OpenAI API key missing. Add it to Config.plist to use Execute mode.")
                             .font(.system(size: 10, weight: .regular, design: .default))
                             .foregroundColor(.textTertiary)
                     }
@@ -392,7 +391,10 @@ struct ContentView_Redesigned: View {
                                 GlowingTextField(
                                     placeholder: "Type your response...",
                                     text: $typedInput,
-                                    isFocused: $isTextFieldFocused
+                                    isFocused: $isTextFieldFocused,
+                                    onSubmit: {
+                                        processClarificationInput()
+                                    }
                                 )
                                 
                                 TransportButton(icon: "arrow.right.circle.fill") {
@@ -415,8 +417,8 @@ struct ContentView_Redesigned: View {
                     .padding(.vertical, 40)
                 }
                 
-                // Error message (show when execute is enabled)
-                if let error = appState.errorMessage, appState.isExecuteEnabled {
+                // Error message (always show errors - voice input errors should be visible even when execute is off)
+                if let error = appState.errorMessage {
                     HStack(spacing: 8) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .font(.system(size: 12))
@@ -520,6 +522,9 @@ struct ContentView_Redesigned: View {
         typedInput = ""
         appState.clearClarificationState()
         
+        // Clear any previous error messages when starting a new command
+        appState.clearError()
+        
         UnifiedIntentEngine.shared.parseIntent(
             input: input,
             lastUserCommand: appState.lastUserCommand
@@ -592,16 +597,19 @@ struct ContentView_Redesigned: View {
     }
     
     private func handleIntentResponse(_ response: UnifiedIntentResponse) {
+        // Instructions are always set in setIntentResponse, so they'll always be visible
+        
         if response.action.intent == "clarify" {
-            // Clarification needed - already handled in setIntentResponse
+            // Clarification needed - just show the question
             appState.setStatus(.idle)
+            appState.clearError()
         } else if response.action.intent == "manual_only" {
             // Manual only - show instructions, never execute
             appState.setStatus(.idle)
+            appState.clearError()
         } else {
             // Attempt execution only if execute is enabled
             if appState.isExecuteEnabled {
-                // Execute mode - convert to LogicAction and execute
                 if let action = convertIntentToLogicAction(response) {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                         LogicController.shared.execute(action, appState: appState)
@@ -666,6 +674,36 @@ struct ContentView_Redesigned: View {
             return .quantize(parameters: parameters)
         case "quantize_region":
             return .quantizeRegion(parameters: parameters)
+        case "apply_lowpass_filter":
+            return .applyLowpassFilter(parameters: parameters)
+        case "apply_highpass_filter":
+            return .applyHighpassFilter(parameters: parameters)
+        case "adjust_pan":
+            return .adjustPan(parameters: parameters)
+        case "adjust_stereo_width":
+            return .adjustStereoWidth(parameters: parameters)
+        case "apply_delay":
+            return .applyDelay(parameters: parameters)
+        case "apply_saturation":
+            return .applySaturation(parameters: parameters)
+        case "apply_chorus":
+            return .applyChorus(parameters: parameters)
+        case "apply_modulation":
+            return .applyModulation(parameters: parameters)
+        case "apply_widening":
+            return .applyWidening(parameters: parameters)
+        case "noise_reduction":
+            return .noiseReduction(parameters: parameters)
+        case "time_stretch":
+            return .timeStretch(parameters: parameters)
+        case "automate_effect":
+            return .automateEffect(parameters: parameters)
+        case "multi_effect":
+            return .multiEffect(parameters: parameters)
+        case "select_next_track":
+            return .selectNextTrack
+        case "select_previous_track":
+            return .selectPreviousTrack
         case "clarify", "manual_only":
             return nil
         default:
@@ -735,21 +773,41 @@ struct ContentView_Redesigned: View {
     }
     
     private func toggleListening() {
+        print("[ContentView] toggleListening() called - isListening: \(appState.isListening)")
+        
         if appState.isListening {
+            print("[ContentView] Stopping listening...")
             deepgramManager.stopListening()
         } else {
-            // Check if Logic Pro is running
-            if !logicController.checkLogicProRunning() {
-                appState.setError("Logic Pro is not running. Please open Logic Pro first.")
+            print("[ContentView] Starting listening...")
+            
+            // Validate API key (required for voice input)
+            let configValid = ConfigLoader.shared.validateConfig()
+            print("[ContentView] Config validation result: \(configValid)")
+            
+            if !configValid {
+                let errorMsg = "Deepgram API key not configured. Please add your API key to Config.plist"
+                print("[ContentView] ERROR: \(errorMsg)")
+                appState.setError(errorMsg)
                 return
             }
             
-            // Validate API key
-            if !ConfigLoader.shared.validateConfig() {
-                appState.setError("Deepgram API key not configured. Please add your API key to Config.plist")
-                return
+            // Only check Logic Pro if execute is enabled (voice input works without Logic Pro)
+            if appState.isExecuteEnabled {
+                let logicProRunning = logicController.checkLogicProRunning()
+                print("[ContentView] Logic Pro running check: \(logicProRunning) (execute enabled: \(appState.isExecuteEnabled))")
+                
+                if !logicProRunning {
+                    let errorMsg = "Logic Pro is not running. Please open Logic Pro first, or turn off Execute mode to use voice input without Logic Pro."
+                    print("[ContentView] ERROR: \(errorMsg)")
+                    appState.setError(errorMsg)
+                    return
+                }
+            } else {
+                print("[ContentView] Execute mode disabled - skipping Logic Pro check")
             }
             
+            print("[ContentView] Calling deepgramManager.startListening()...")
             deepgramManager.startListening(appState: appState)
         }
     }
@@ -790,6 +848,12 @@ struct ContentView_Redesigned: View {
                 }
             }
         }
+    }
+}
+
+struct ContentView_Previews: PreviewProvider {
+    static var previews: some View {
+        ContentView()
     }
 }
 

@@ -3,26 +3,26 @@
 ## 📦 Files Created
 
 1. **`UI_DESIGN_SPEC.md`** - Complete design specification
-2. **`LogicVoiceControl/UI/PluginColors.swift`** - Color palette and gradients
-3. **`LogicVoiceControl/UI/PluginComponents.swift`** - Reusable UI components
-4. **`LogicVoiceControl/ContentView_Redesigned.swift`** - New redesigned main view
+2. **`LogicGPT/UI/PluginColors.swift`** - Color palette and gradients
+3. **`LogicGPT/UI/PluginComponents.swift`** - Reusable UI components
+4. **`LogicGPT/ContentView_Redesigned.swift`** - New redesigned main view
 
 ## 🚀 Implementation Steps
 
 ### Step 1: Add Files to Xcode Project
 
-1. Open `LogicVoiceControl.xcodeproj` in Xcode
-2. Right-click on `LogicVoiceControl` folder → "Add Files to LogicVoiceControl..."
+1. Open `LogicGPT.xcodeproj` in Xcode
+2. Right-click on `LogicGPT` folder → "Add Files to LogicGPT..."
 3. Select these new files:
    - `UI/PluginColors.swift`
    - `UI/PluginComponents.swift`
    - `ContentView_Redesigned.swift`
-4. Ensure "Add to targets: LogicVoiceControl" is checked
+4. Ensure "Add to targets: LogicGPT" is checked
 5. Click "Add"
 
 ### Step 2: Update App Entry Point
 
-In `LogicVoiceControlApp.swift`, change:
+In `LogicGPTApp.swift`, change:
 
 ```swift
 WindowGroup {

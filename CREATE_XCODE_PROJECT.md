@@ -8,38 +8,38 @@ Since manually creating a valid `project.pbxproj` file is complex and error-pron
 2. **File → New → Project**
 3. **Select:** macOS → App
 4. **Configure:**
-   - Product Name: `LogicVoiceControl`
+   - Product Name: `LogicGPT`
    - Team: (your team or None)
-   - Organization Identifier: `com.logicvoicecontrol`
-   - Bundle Identifier: `com.logicvoicecontrol.app`
+   - Organization Identifier: `com.logicgpt`
+   - Bundle Identifier: `com.logicgpt.app`
    - Interface: **SwiftUI**
    - Language: **Swift**
    - ✅ Use Core Data: **NO**
    - ✅ Include Tests: **NO** (optional)
-5. **Save location:** Choose the parent directory (not inside `LogicVoiceControl/`)
+5. **Save location:** Choose the parent directory (not inside `LogicGPT/`)
 6. **Click Create**
 
 7. **Replace the default files:**
-   - Delete the default `ContentView.swift` and `LogicVoiceControlApp.swift` that Xcode created
-   - Drag all files from `LogicVoiceControl/` folder into the Xcode project
+   - Delete the default `ContentView.swift` and `LogicGPTApp.swift` that Xcode created
+   - Drag all files from `LogicGPT/` folder into the Xcode project
    - Make sure to:
      - ✅ Copy items if needed
      - ✅ Create groups (not folder references)
-     - ✅ Add to target: LogicVoiceControl
+     - ✅ Add to target: LogicGPT
 
 8. **Configure Build Settings:**
    - Select the project in the navigator
-   - Select the **LogicVoiceControl** target
+   - Select the **LogicGPT** target
    - **General tab:**
      - Minimum Deployments: macOS 13.0
    - **Signing & Capabilities:**
-     - Code Signing Entitlements: `LogicVoiceControl/LogicVoiceControl.entitlements`
+     - Code Signing Entitlements: `LogicGPT/LogicGPT.entitlements`
    - **Info tab:**
-     - Set Info.plist File to: `LogicVoiceControl/Info.plist`
+     - Set Info.plist File to: `LogicGPT/Info.plist`
 
 9. **Add Config.plist to Resources:**
    - Select `Config.plist` in the navigator
-   - In the File Inspector (right panel), check **Target Membership → LogicVoiceControl**
+   - In the File Inspector (right panel), check **Target Membership → LogicGPT**
 
 10. **Build and Run:**
     - Press `Cmd+R` to build
@@ -55,16 +55,16 @@ After creating the project:
 
 1. **Verify the project opens:**
    ```bash
-   open LogicVoiceControl.xcodeproj
+   open LogicGPT.xcodeproj
    ```
 
 2. **Verify it builds:**
    ```bash
-   xcodebuild -project LogicVoiceControl.xcodeproj -scheme LogicVoiceControl -configuration Debug
+   xcodebuild -project LogicGPT.xcodeproj -scheme LogicGPT -configuration Debug
    ```
 
 3. **Check the output:**
-   - The `.app` bundle should be in: `~/Library/Developer/Xcode/DerivedData/LogicVoiceControl-*/Build/Products/Debug/LogicVoiceControl.app`
+   - The `.app` bundle should be in: `~/Library/Developer/Xcode/DerivedData/LogicGPT-*/Build/Products/Debug/LogicGPT.app`
 
 ## Next Steps
 

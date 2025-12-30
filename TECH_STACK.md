@@ -76,8 +76,8 @@
 
 ### Project Structure
 ```
-LogicVoiceControl/
-├── LogicVoiceControlApp.swift      # App entry point & lifecycle
+LogicGPT/
+├── LogicGPTApp.swift      # App entry point & lifecycle
 ├── ContentView.swift               # Main UI view (premium DAW plugin-style)
 ├── AppState.swift                  # Observable state management
 ├── DeepgramManager.swift           # Speech-to-text service
@@ -97,7 +97,7 @@ LogicVoiceControl/
 │   └── PluginComponents.swift      # Reusable UI components
 ├── Config.plist                    # API keys (Deepgram, OpenAI)
 ├── Info.plist                      # App metadata & permissions
-└── LogicVoiceControl.entitlements  # App capabilities
+└── LogicGPT.entitlements  # App capabilities
 ```
 
 ---
@@ -185,7 +185,7 @@ LogicVoiceControl/
 
 ## Component Breakdown
 
-### 1. LogicVoiceControlApp.swift
+### 1. LogicGPTApp.swift
 **Purpose**: Application entry point and lifecycle management
 
 **Key Responsibilities**:
@@ -197,7 +197,7 @@ LogicVoiceControl/
 **Key Code**:
 ```swift
 @main
-struct LogicVoiceControlApp: App {
+struct LogicGPTApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     // ...
 }
@@ -1007,7 +1007,7 @@ enum LogicAction: Equatable {
 ## Configuration
 
 ### Config.plist
-**Location**: `LogicVoiceControl/Config.plist`
+**Location**: `LogicGPT/Config.plist`
 
 **Structure**:
 ```xml
@@ -1036,9 +1036,9 @@ enum LogicAction: Equatable {
 - `NSMicrophoneUsageDescription`: Microphone permission
 - `NSAppleEventsUsageDescription`: Apple Events permission
 - `NSInputMonitoringUsageDescription`: Input monitoring permission
-- `CFBundleIdentifier`: `com.logicvoicecontrol.app`
+- `CFBundleIdentifier`: `com.logicgpt.app`
 
-### LogicVoiceControl.entitlements
+### LogicGPT.entitlements
 **Purpose**: App capabilities
 
 **Key Entries**:
@@ -1106,31 +1106,31 @@ enum LogicAction: Equatable {
    ```
 
 2. **Configure API Key**
-   - Open `LogicVoiceControl/Config.plist`
+   - Open `LogicGPT/Config.plist`
    - Replace `YOUR_DEEPGRAM_API_KEY_HERE` with actual key
 
 3. **Open in Xcode**
    ```bash
-   open LogicVoiceControl.xcodeproj
+   open LogicGPT.xcodeproj
    ```
 
 4. **Build and Run**
-   - Select "LogicVoiceControl" scheme
+   - Select "LogicGPT" scheme
    - Select "My Mac" as destination
    - Press `Cmd+R` to build and run
 
 5. **Grant Permissions**
-   - System Settings → Privacy & Security → Accessibility → Enable LogicVoiceControl
-   - System Settings → Privacy & Security → Input Monitoring → Enable LogicVoiceControl
+   - System Settings → Privacy & Security → Accessibility → Enable LogicGPT
+   - System Settings → Privacy & Security → Input Monitoring → Enable LogicGPT
    - Restart app after granting permissions
 
 ### Project Structure
 
 ```
 logic_ai_tool/
-├── LogicVoiceControl.xcodeproj/    # Xcode project
-├── LogicVoiceControl/               # Source code
-│   ├── LogicVoiceControlApp.swift
+├── LogicGPT.xcodeproj/    # Xcode project
+├── LogicGPT/               # Source code
+│   ├── LogicGPTApp.swift
 │   ├── ContentView.swift
 │   ├── AppState.swift
 │   ├── DeepgramManager.swift
@@ -1142,7 +1142,7 @@ logic_ai_tool/
 │   │   └── LogicAction.swift
 │   ├── Config.plist
 │   ├── Info.plist
-│   └── LogicVoiceControl.entitlements
+│   └── LogicGPT.entitlements
 ├── BUILD_INSTRUCTIONS.md
 ├── RUN_INSTRUCTIONS.md
 └── README.md

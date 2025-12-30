@@ -12,15 +12,15 @@ targets:
     platform: macOS
     deploymentTarget: "13.0"
     sources:
-      - path: LogicVoiceControl
+      - path: LogicGPT
         excludes:
           - "**/*.plist"
     resources:
-      - LogicVoiceControl/Config.plist
+      - LogicGPT/Config.plist
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.logicgpt.app
-      INFOPLIST_FILE: LogicVoiceControl/Info.plist
-      CODE_SIGN_ENTITLEMENTS: LogicVoiceControl/LogicVoiceControl.entitlements
+      INFOPLIST_FILE: LogicGPT/Info.plist
+      CODE_SIGN_ENTITLEMENTS: LogicGPT/LogicGPT.entitlements
       SWIFT_VERSION: "5.0"
       MACOSX_DEPLOYMENT_TARGET: "13.0"
       GENERATE_INFOPLIST_FILE: NO

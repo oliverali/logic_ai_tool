@@ -8,6 +8,7 @@
 import Foundation
 import AVFoundation
 import Combine
+import AppKit
 
 class DeepgramManager: NSObject, ObservableObject {
     static let shared = DeepgramManager()
@@ -17,16 +18,32 @@ class DeepgramManager: NSObject, ObservableObject {
     private var urlSession: URLSession?
     private var isConnected = false
     private var apiKey: String?
+    private var connectionTimeoutTimer: Timer?
     
     weak var appState: AppState?
     
     private override init() {
         super.init()
         loadAPIKey()
+        logBundleIdentifier()
+    }
+    
+    private func logBundleIdentifier() {
+        if let bundleID = Bundle.main.bundleIdentifier {
+            print("[DeepgramManager] Bundle Identifier: \(bundleID)")
+        } else {
+            print("[DeepgramManager] WARNING: Bundle identifier not found")
+        }
+        print("[DeepgramManager] Bundle Name: \(Bundle.main.bundlePath)")
     }
     
     private func loadAPIKey() {
         apiKey = ConfigLoader.shared.getDeepgramAPIKey()
+        if let key = apiKey {
+            print("[DeepgramManager] API key loaded successfully (length: \(key.count))")
+        } else {
+            print("[DeepgramManager] WARNING: API key not loaded - Config.plist may not be found or key is missing")
+        }
     }
     
     func startListening(appState: AppState) {
@@ -37,15 +54,170 @@ class DeepgramManager: NSObject, ObservableObject {
             return
         }
         
-        // On macOS, microphone permission is handled by the system
-        // We'll attempt to start and handle errors if permission is denied
+        // Update UI state
         DispatchQueue.main.async {
             self.appState?.isListening = true
             self.appState?.setStatus(.listening)
         }
         
-        connectToDeepgram(apiKey: apiKey)
-        startAudioCapture()
+        print("[DeepgramManager] Starting voice input...")
+        
+        // Step 1: Check current permission status first
+        let currentStatus = checkMicrophonePermissionStatus()
+        if currentStatus == .authorized {
+            print("[DeepgramManager] Permission already granted, proceeding directly to connection")
+            // Permission already granted, proceed to connection
+            self.connectToDeepgram(apiKey: apiKey)
+            return
+        }
+        
+        // Step 2: Request microphone permission if not already granted
+        requestMicrophonePermission { [weak self] granted in
+            guard let self = self else { return }
+            
+            if !granted {
+                DispatchQueue.main.async {
+                    let bundleID = Bundle.main.bundleIdentifier ?? "unknown"
+                    let errorMessage = "Microphone permission denied. Please enable microphone access for LogicGPT (bundle ID: \(bundleID)) in System Settings > Privacy & Security > Microphone.\n\nNote: If you see 'LogicVoiceControl' in the list, that's the old app name. You need to enable 'LogicGPT' instead."
+                    self.appState?.setError(errorMessage)
+                    self.appState?.isListening = false
+                    self.appState?.setStatus(.idle)
+                    
+                    // Offer to open System Settings with clear bundle ID information
+                    let alert = NSAlert()
+                    alert.messageText = "Microphone Permission Required"
+                    alert.informativeText = "LogicGPT needs microphone access to capture voice commands.\n\nYour app is running with bundle ID: \(bundleID)\n\nPlease enable microphone access for \"LogicGPT\" (or \(bundleID)) in System Settings.\n\nNote: If you see \"LogicVoiceControl\" in the list, that's the old app name - you need to enable \"LogicGPT\" instead."
+                    alert.alertStyle = .informational
+                    alert.addButton(withTitle: "Open System Settings")
+                    alert.addButton(withTitle: "Cancel")
+                    
+                    if alert.runModal() == .alertFirstButtonReturn {
+                        // Open System Settings to Privacy & Security > Microphone
+                        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                }
+                print("[DeepgramManager] Microphone permission denied")
+                return
+            }
+            
+            print("[DeepgramManager] Microphone permission granted")
+            
+            // Step 2: Connect to Deepgram WebSocket
+            // Audio capture will start after connection is established
+            self.connectToDeepgram(apiKey: apiKey)
+        }
+    }
+    
+    private func requestMicrophonePermission(completion: @escaping (Bool) -> Void) {
+        // Log bundle identifier for debugging
+        if let bundleID = Bundle.main.bundleIdentifier {
+            print("[DeepgramManager] Checking microphone permission for bundle: \(bundleID)")
+        }
+        
+        let status = AVCaptureDevice.authorizationStatus(for: .audio)
+        
+        // Log exact permission status enum value
+        let statusString: String
+        switch status {
+        case .authorized:
+            statusString = ".authorized"
+        case .denied:
+            statusString = ".denied"
+        case .restricted:
+            statusString = ".restricted"
+        case .notDetermined:
+            statusString = ".notDetermined"
+        @unknown default:
+            statusString = ".unknown(\(status.rawValue))"
+        }
+        print("[DeepgramManager] Current microphone permission status: \(statusString) (rawValue: \(status.rawValue))")
+        
+        switch status {
+        case .authorized:
+            print("[DeepgramManager] Microphone permission already granted - proceeding with audio capture")
+            completion(true)
+        case .notDetermined:
+            print("[DeepgramManager] Microphone permission not determined - requesting permission...")
+            AVCaptureDevice.requestAccess(for: .audio) { granted in
+                DispatchQueue.main.async {
+                    // Re-check status after request
+                    let newStatus = AVCaptureDevice.authorizationStatus(for: .audio)
+                    let newStatusString: String
+                    switch newStatus {
+                    case .authorized: newStatusString = ".authorized"
+                    case .denied: newStatusString = ".denied"
+                    case .restricted: newStatusString = ".restricted"
+                    case .notDetermined: newStatusString = ".notDetermined"
+                    @unknown default: newStatusString = ".unknown(\(newStatus.rawValue))"
+                    }
+                    print("[DeepgramManager] Permission request completed - status: \(newStatusString), granted: \(granted)")
+                    
+                    if granted {
+                        print("[DeepgramManager] Microphone permission granted by user")
+                    } else {
+                        print("[DeepgramManager] Microphone permission denied by user")
+                    }
+                    completion(granted)
+                }
+            }
+        case .denied:
+            print("[DeepgramManager] Microphone permission denied - user must grant via System Settings")
+            
+            // Show helpful error message with bundle ID information
+            DispatchQueue.main.async {
+                let bundleID = Bundle.main.bundleIdentifier ?? "unknown"
+                let errorMessage = "Microphone permission denied. Please enable microphone access for LogicGPT (bundle ID: \(bundleID)) in System Settings > Privacy & Security > Microphone.\n\nNote: If you see 'LogicVoiceControl' in the list, that's the old app name. You need to enable 'LogicGPT' instead."
+                self.appState?.setError(errorMessage)
+                
+                // Show alert dialog with option to open System Settings
+                let alert = NSAlert()
+                alert.messageText = "Microphone Permission Required"
+                alert.informativeText = "LogicGPT needs microphone access to capture voice commands.\n\nYour app is running with bundle ID: \(bundleID)\n\nPlease enable microphone access for \"LogicGPT\" (or \(bundleID)) in System Settings.\n\nNote: If you see \"LogicVoiceControl\" in the list, that's the old app name - you need to enable \"LogicGPT\" instead."
+                alert.alertStyle = .informational
+                alert.addButton(withTitle: "Open System Settings")
+                alert.addButton(withTitle: "Cancel")
+                
+                if alert.runModal() == .alertFirstButtonReturn {
+                    // Open System Settings to Privacy & Security > Microphone
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+            }
+            
+            completion(false)
+        case .restricted:
+            print("[DeepgramManager] Microphone permission restricted - cannot be changed by user (parental controls or MDM)")
+            completion(false)
+        @unknown default:
+            print("[DeepgramManager] Unknown microphone permission status: \(status.rawValue)")
+            completion(false)
+        }
+    }
+    
+    /// Checks current microphone permission status without requesting
+    /// Returns the current authorization status
+    func checkMicrophonePermissionStatus() -> AVAuthorizationStatus {
+        let status = AVCaptureDevice.authorizationStatus(for: .audio)
+        
+        // Log bundle identifier and status
+        if let bundleID = Bundle.main.bundleIdentifier {
+            print("[DeepgramManager] Permission status check for bundle: \(bundleID)")
+        }
+        
+        let statusString: String
+        switch status {
+        case .authorized: statusString = ".authorized"
+        case .denied: statusString = ".denied"
+        case .restricted: statusString = ".restricted"
+        case .notDetermined: statusString = ".notDetermined"
+        @unknown default: statusString = ".unknown(\(status.rawValue))"
+        }
+        print("[DeepgramManager] Current microphone permission status: \(statusString)")
+        
+        return status
     }
     
     func stopListening() {
@@ -56,6 +228,8 @@ class DeepgramManager: NSObject, ObservableObject {
     }
     
     private func connectToDeepgram(apiKey: String) {
+        print("[DeepgramManager] Connecting to Deepgram WebSocket...")
+        
         // Deepgram streaming WebSocket URL with parameters
         var urlComponents = URLComponents(string: "wss://api.deepgram.com/v1/listen")
         urlComponents?.queryItems = [
@@ -70,6 +244,7 @@ class DeepgramManager: NSObject, ObservableObject {
         
         guard let url = urlComponents?.url else {
             appState?.setError("Invalid Deepgram URL")
+            print("[DeepgramManager] ERROR: Invalid Deepgram URL")
             return
         }
         
@@ -80,14 +255,32 @@ class DeepgramManager: NSObject, ObservableObject {
         webSocketTask = urlSession?.webSocketTask(with: request)
         webSocketTask?.resume()
         
-        // Wait for connection before marking as connected
-        // The delegate will set isConnected when connected
+        // Set up connection timeout (5 seconds)
+        connectionTimeoutTimer = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: false) { [weak self] _ in
+            guard let self = self else { return }
+            if !self.isConnected {
+                print("[DeepgramManager] ERROR: WebSocket connection timeout")
+                DispatchQueue.main.async {
+                    self.appState?.setError("Failed to connect to Deepgram. Please check your internet connection and API key.")
+                    self.appState?.isListening = false
+                    self.appState?.setStatus(.idle)
+                }
+                self.disconnectFromDeepgram()
+            }
+        }
+        
+        // Start receiving messages (connection will be confirmed in delegate)
         receiveMessage()
     }
     
     
     private func disconnectFromDeepgram() {
+        print("[DeepgramManager] Disconnecting from Deepgram...")
         isConnected = false
+        
+        // Cancel connection timeout timer
+        connectionTimeoutTimer?.invalidate()
+        connectionTimeoutTimer = nil
         
         // Send close message
         let closeMessage: [String: Any] = ["type": "CloseStream"]
@@ -100,6 +293,7 @@ class DeepgramManager: NSObject, ObservableObject {
         webSocketTask?.cancel(with: .goingAway, reason: nil)
         webSocketTask = nil
         urlSession = nil
+        print("[DeepgramManager] Disconnected from Deepgram")
     }
     
     private func receiveMessage() {
@@ -125,10 +319,19 @@ class DeepgramManager: NSObject, ObservableObject {
                 }
                 
             case .failure(let error):
-                print("WebSocket receive error: \(error)")
+                print("[DeepgramManager] WebSocket receive error: \(error)")
                 if self.isConnected {
-                    self.appState?.setError("Connection error: \(error.localizedDescription)")
+                    let errorMessage = "Connection error: \(error.localizedDescription)"
+                    print("[DeepgramManager] ERROR: \(errorMessage)")
+                    self.appState?.setError(errorMessage)
                     self.isConnected = false
+                    
+                    // Stop audio capture and reset state
+                    self.stopAudioCapture()
+                    DispatchQueue.main.async {
+                        self.appState?.isListening = false
+                        self.appState?.setStatus(.idle)
+                    }
                 }
             }
         }
@@ -153,6 +356,7 @@ class DeepgramManager: NSObject, ObservableObject {
             
             if isFinal {
                 // Final result - use this transcript
+                print("[DeepgramManager] Final transcript received: \(transcript)")
                 appState?.updateTranscript(transcript)
                 // Process the final transcript for commands
                 processFinalTranscript(transcript)
@@ -162,7 +366,9 @@ class DeepgramManager: NSObject, ObservableObject {
             }
         } else if let message = json["message"] as? String {
             // Error message from Deepgram
-            appState?.setError("Deepgram error: \(message)")
+            let errorMessage = "Deepgram error: \(message)"
+            print("[DeepgramManager] ERROR: \(errorMessage)")
+            appState?.setError(errorMessage)
         }
     }
     
@@ -294,11 +500,25 @@ class DeepgramManager: NSObject, ObservableObject {
     }
     
     private func startAudioCapture() {
+        print("[DeepgramManager] Starting audio capture...")
+        
+        // Only start audio capture if WebSocket is connected
+        guard isConnected else {
+            print("[DeepgramManager] WARNING: Attempted to start audio capture before WebSocket connection")
+            return
+        }
+        
         audioEngine = AVAudioEngine()
-        guard let audioEngine = audioEngine else { return }
+        guard let audioEngine = audioEngine else {
+            appState?.setError("Failed to create audio engine")
+            print("[DeepgramManager] ERROR: Failed to create audio engine")
+            return
+        }
         
         let inputNode = audioEngine.inputNode
         let inputFormat = inputNode.inputFormat(forBus: 0)
+        
+        print("[DeepgramManager] Input format: \(inputFormat.sampleRate)Hz, \(inputFormat.channelCount) channels")
         
         // Create target format: 16kHz, mono, 16-bit PCM (Deepgram requirement)
         guard let targetFormat = AVAudioFormat(commonFormat: .pcmFormatInt16,
@@ -306,6 +526,7 @@ class DeepgramManager: NSObject, ObservableObject {
                                                channels: 1,
                                                interleaved: false) else {
             appState?.setError("Failed to create audio format")
+            print("[DeepgramManager] ERROR: Failed to create target audio format")
             return
         }
         
@@ -314,8 +535,10 @@ class DeepgramManager: NSObject, ObservableObject {
                           inputFormat.channelCount != targetFormat.channelCount
         
         if useConverter {
+            print("[DeepgramManager] Using audio converter (input format differs from target)")
             guard let converter = AVAudioConverter(from: inputFormat, to: targetFormat) else {
                 appState?.setError("Failed to create audio converter")
+                print("[DeepgramManager] ERROR: Failed to create audio converter")
                 return
             }
             
@@ -324,6 +547,7 @@ class DeepgramManager: NSObject, ObservableObject {
                 self?.convertAndSendAudio(buffer, converter: converter, targetFormat: targetFormat)
             }
         } else {
+            print("[DeepgramManager] Using direct audio format (no conversion needed)")
             // Formats match, send directly
             inputNode.installTap(onBus: 0, bufferSize: 4096, format: inputFormat) { [weak self] buffer, time in
                 self?.sendAudioBufferDirect(buffer)
@@ -333,8 +557,18 @@ class DeepgramManager: NSObject, ObservableObject {
         // Start audio engine
         do {
             try audioEngine.start()
+            print("[DeepgramManager] Audio engine started successfully")
         } catch {
-            appState?.setError("Failed to start audio engine: \(error.localizedDescription). Please check microphone permissions in System Settings.")
+            let errorMessage = "Failed to start audio engine: \(error.localizedDescription). Please check microphone permissions in System Settings > Privacy & Security > Microphone."
+            appState?.setError(errorMessage)
+            print("[DeepgramManager] ERROR: \(errorMessage)")
+            print("[DeepgramManager] Error details: \(error)")
+            
+            // Reset listening state on error
+            DispatchQueue.main.async {
+                self.appState?.isListening = false
+                self.appState?.setStatus(.idle)
+            }
         }
     }
     
@@ -381,6 +615,8 @@ class DeepgramManager: NSObject, ObservableObject {
     private func sendAudioBufferDirect(_ buffer: AVAudioPCMBuffer) {
         guard isConnected,
               let channelData = buffer.int16ChannelData else {
+            // Audio buffer dropped - not connected yet
+            // This is expected during initial connection, so we don't log every dropped buffer
             return
         }
         
@@ -399,7 +635,7 @@ class DeepgramManager: NSObject, ObservableObject {
         let message = URLSessionWebSocketTask.Message.data(data)
         webSocketTask?.send(message) { error in
             if let error = error {
-                print("Error sending audio: \(error)")
+                print("[DeepgramManager] Error sending audio: \(error)")
                 // Don't set error state for individual send failures to avoid spamming
             }
         }
@@ -409,23 +645,49 @@ class DeepgramManager: NSObject, ObservableObject {
 // MARK: - URLSessionWebSocketDelegate
 extension DeepgramManager: URLSessionWebSocketDelegate {
     func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didOpenWithProtocol protocol: String?) {
-        print("WebSocket connected to Deepgram")
+        print("[DeepgramManager] WebSocket connected to Deepgram")
         isConnected = true
+        
+        // Cancel connection timeout timer
+        connectionTimeoutTimer?.invalidate()
+        connectionTimeoutTimer = nil
+        
         DispatchQueue.main.async {
             self.appState?.setStatus(.listening)
         }
+        
+        // Now that WebSocket is connected, start audio capture
+        print("[DeepgramManager] Starting audio capture after WebSocket connection...")
+        startAudioCapture()
     }
     
     func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didCloseWith closeCode: URLSessionWebSocketTask.CloseCode, reason: Data?) {
-        print("WebSocket disconnected: \(closeCode)")
+        print("[DeepgramManager] WebSocket disconnected: \(closeCode)")
         isConnected = false
+        
+        // Cancel connection timeout timer
+        connectionTimeoutTimer?.invalidate()
+        connectionTimeoutTimer = nil
+        
+        // Stop audio capture if still running
+        stopAudioCapture()
         
         if closeCode != .goingAway {
             // Unexpected disconnect
             if let reason = reason, let reasonString = String(data: reason, encoding: .utf8) {
-                appState?.setError("WebSocket closed: \(reasonString)")
+                let errorMessage = "WebSocket closed: \(reasonString)"
+                print("[DeepgramManager] ERROR: \(errorMessage)")
+                appState?.setError(errorMessage)
             } else {
-                appState?.setError("WebSocket connection closed unexpectedly")
+                let errorMessage = "WebSocket connection closed unexpectedly"
+                print("[DeepgramManager] ERROR: \(errorMessage)")
+                appState?.setError(errorMessage)
+            }
+            
+            // Reset listening state on unexpected disconnect
+            DispatchQueue.main.async {
+                self.appState?.isListening = false
+                self.appState?.setStatus(.idle)
             }
         }
     }

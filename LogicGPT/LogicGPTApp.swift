@@ -1,5 +1,5 @@
 //
-//  LogicVoiceControlApp.swift
+//  LogicGPTApp.swift
 //  LogicGPT
 //
 //  Main app entry point
@@ -35,6 +35,17 @@ struct LogicGPTApp: App {
 
 class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Log bundle identifier at app startup for debugging
+        if let bundleID = Bundle.main.bundleIdentifier {
+            print("[App] Bundle Identifier: \(bundleID)")
+        } else {
+            print("[App] WARNING: Bundle identifier not found")
+        }
+        print("[App] Bundle Path: \(Bundle.main.bundlePath)")
+        if let bundleName = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String {
+            print("[App] Bundle Name: \(bundleName)")
+        }
+        
         // Force app to become the key, frontmost app
         // This is CRITICAL for keyboard input to work
         NSApp.setActivationPolicy(.regular)

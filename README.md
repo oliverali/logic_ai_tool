@@ -70,7 +70,7 @@ The application integrates with external APIs (Deepgram for speech recognition, 
 1. **Add your API keys:**
    
    **Option A: Config.plist (Recommended for app bundle)**
-   - Open `LogicVoiceControl/Config.plist`
+   - Open `LogicGPT/Config.plist`
    - Replace `DeepgramAPIKey` with your actual Deepgram API key
    - Replace `OpenAIAPIKey` with your actual OpenAI API key
    - Save the file
@@ -85,7 +85,7 @@ The application integrates with external APIs (Deepgram for speech recognition, 
 
 2. **Open the project in Xcode:**
    ```bash
-   open LogicVoiceControl.xcodeproj
+   open LogicGPT.xcodeproj
    ```
 
 3. **Build and run:**
@@ -198,11 +198,11 @@ The Unified Intent Engine supports 30+ intents including:
 ### API Key Issues
 
 - **"Deepgram API key not configured"**: 
-  - Add your Deepgram API key to `LogicVoiceControl/Config.plist` under `DeepgramAPIKey`
+  - Add your Deepgram API key to `LogicGPT/Config.plist` under `DeepgramAPIKey`
   - Restart the app after adding the key
 
 - **"OpenAI API key missing"**: 
-  - Add your OpenAI API key to `LogicVoiceControl/Config.plist` under `OpenAIAPIKey`
+  - Add your OpenAI API key to `LogicGPT/Config.plist` under `OpenAIAPIKey`
   - Or create a `.env` file in the project root (for fine-tuning scripts)
   - The app requires the key in `Config.plist` to function
 
@@ -247,9 +247,9 @@ The Unified Intent Engine supports 30+ intents including:
 This is a standard Xcode macOS App project:
 
 ```
-LogicVoiceControl/
-├── LogicVoiceControl.xcodeproj/    # Xcode project
-├── LogicVoiceControl/              # Source files
+LogicGPT/
+├── LogicGPT.xcodeproj/    # Xcode project
+├── LogicGPT/              # Source files
 │   ├── Models/                     # Data models (LogicAction, UnifiedIntent, etc.)
 │   ├── Prompts/                    # System prompts for LLM
 │   ├── UI/                         # UI components (PluginColors, PluginComponents)

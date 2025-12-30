@@ -13,14 +13,14 @@
 - Interaction patterns
 
 ### 2. Color System
-**File:** `LogicVoiceControl/UI/PluginColors.swift`
+**File:** `LogicGPT/UI/PluginColors.swift`
 - 20+ predefined colors
 - Gradient presets
 - Category-based color mapping
 - Hex color initializer
 
 ### 3. Component Library
-**File:** `LogicVoiceControl/UI/PluginComponents.swift`
+**File:** `LogicGPT/UI/PluginComponents.swift`
 - `PluginToggle` - Glassy segmented control
 - `StatusLED` - Pulsing status indicator
 - `TransportButton` - DAW-style action button
@@ -29,7 +29,7 @@
 - `PluginPanel` - Container with inner shadows
 
 ### 4. Redesigned Main View
-**File:** `LogicVoiceControl/ContentView_Redesigned.swift`
+**File:** `LogicGPT/ContentView_Redesigned.swift`
 - Complete UI rewrite
 - Plugin header with status LED
 - Command engine panel

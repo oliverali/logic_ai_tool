@@ -142,7 +142,7 @@ After fine-tuning:
    The model ID will be in the format: `ft:gpt-4.1-mini:<org>:<id>:<suffix>`
 
 2. **Update `UnifiedIntentEngine.swift`**:
-   - Open `LogicVoiceControl/UnifiedIntentEngine.swift`
+   - Open `LogicGPT/UnifiedIntentEngine.swift`
    - Find the line: `private let model = "gpt-4o-mini"`
    - Replace with: `private let model = "ft:gpt-4.1-mini:<org>:<id>:<suffix>"`
    - Use your actual fine-tuned model ID from step 1

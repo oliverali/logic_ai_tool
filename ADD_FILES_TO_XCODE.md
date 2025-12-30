@@ -4,20 +4,20 @@ If you're seeing "Cannot find 'UnifiedIntentEngine' in scope" errors, the files 
 
 ## Files That Need to Be Added:
 
-1. `LogicVoiceControl/UnifiedIntentEngine.swift`
-2. `LogicVoiceControl/Models/UnifiedIntent.swift`
-3. `LogicVoiceControl/Prompts/UnifiedEnginePrompt.swift`
+1. `LogicGPT/UnifiedIntentEngine.swift`
+2. `LogicGPT/Models/UnifiedIntent.swift`
+3. `LogicGPT/Prompts/UnifiedEnginePrompt.swift`
 
 ## How to Add Them in Xcode:
 
 1. **Open Xcode:**
    ```bash
-   open LogicVoiceControl.xcodeproj
+   open LogicGPT.xcodeproj
    ```
 
-2. **Right-click on the `LogicVoiceControl` folder** in the Project Navigator
+2. **Right-click on the `LogicGPT` folder** in the Project Navigator
 
-3. **Select "Add Files to LogicVoiceControl..."**
+3. **Select "Add Files to LogicGPT..."**
 
 4. **Navigate to and select these files:**
    - `UnifiedIntentEngine.swift`
@@ -26,7 +26,7 @@ If you're seeing "Cannot find 'UnifiedIntentEngine' in scope" errors, the files 
 
 5. **Important:** Make sure:
    - ✅ "Copy items if needed" is **UNCHECKED** (files are already in the right place)
-   - ✅ "Add to targets: LogicVoiceControl" is **CHECKED**
+   - ✅ "Add to targets: LogicGPT" is **CHECKED**
 
 6. **Click "Add"**
 
@@ -36,7 +36,7 @@ After adding, you should see the files in the Project Navigator, and the compila
 
 ## Alternative: Drag and Drop
 
-You can also drag the files from Finder into the Xcode Project Navigator, making sure to check "Add to targets: LogicVoiceControl" in the dialog.
+You can also drag the files from Finder into the Xcode Project Navigator, making sure to check "Add to targets: LogicGPT" in the dialog.
 
 
 

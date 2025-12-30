@@ -1,4 +1,4 @@
-# How to Run LogicVoiceControl as a macOS App
+# How to Run LogicGPT as a macOS App
 
 ## Option 1: Open in Xcode (Recommended)
 
@@ -10,7 +10,7 @@
    This will open the Swift Package in Xcode.
 
 2. **In Xcode:**
-   - Select the "LogicVoiceControl" scheme (top toolbar)
+   - Select the "LogicGPT" scheme (top toolbar)
    - Select "My Mac" as the destination
    - Click the ▶️ Run button (or press `Cmd+R`)
 
@@ -30,7 +30,7 @@
 
 2. **Run the executable:**
    ```bash
-   .build/release/LogicVoiceControl
+   .build/release/LogicGPT
    ```
 
    **Note:** This runs from Terminal, so keyboard focus might still go to Terminal. For proper focus, use Option 1 or Option 3.
@@ -48,11 +48,11 @@ If you want to run it as a standalone app without Xcode:
 2. **Create an app bundle script** (save as `create_app_bundle.sh`):
    ```bash
    #!/bin/bash
-   APP_NAME="LogicVoiceControl"
+   APP_NAME="LogicGPT"
    APP_DIR="$APP_NAME.app/Contents"
    mkdir -p "$APP_DIR/MacOS"
-   cp .build/release/LogicVoiceControl "$APP_DIR/MacOS/"
-   chmod +x "$APP_DIR/MacOS/LogicVoiceControl"
+   cp .build/release/LogicGPT "$APP_DIR/MacOS/"
+   chmod +x "$APP_DIR/MacOS/LogicGPT"
    
    # Create Info.plist
    cat > "$APP_DIR/Info.plist" << EOF
@@ -61,11 +61,11 @@ If you want to run it as a standalone app without Xcode:
    <plist version="1.0">
    <dict>
        <key>CFBundleExecutable</key>
-       <string>LogicVoiceControl</string>
+       <string>LogicGPT</string>
        <key>CFBundleIdentifier</key>
-       <string>com.logicvoicecontrol.app</string>
+       <string>com.logicgpt.app</string>
        <key>CFBundleName</key>
-       <string>LogicVoiceControl</string>
+       <string>LogicGPT</string>
        <key>CFBundlePackageType</key>
        <string>APPL</string>
        <key>CFBundleVersion</key>
@@ -84,7 +84,7 @@ If you want to run it as a standalone app without Xcode:
    ```bash
    chmod +x create_app_bundle.sh
    ./create_app_bundle.sh
-   open LogicVoiceControl.app
+   open LogicGPT.app
    ```
 
 ## Quick Start (Easiest Method)

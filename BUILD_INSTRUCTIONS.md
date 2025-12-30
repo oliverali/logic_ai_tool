@@ -1,4 +1,4 @@
-# Build Instructions for LogicVoiceControl
+# Build Instructions for LogicGPT
 
 ## Overview
 
@@ -16,11 +16,11 @@ This project has been converted from a Swift Package to a proper macOS App bundl
 
 1. **Open the project:**
    ```bash
-   open LogicVoiceControl.xcodeproj
+   open LogicGPT.xcodeproj
    ```
 
 2. **Select the scheme:**
-   - In Xcode, ensure "LogicVoiceControl" is selected as the scheme
+   - In Xcode, ensure "LogicGPT" is selected as the scheme
    - Select "My Mac" as the destination
 
 3. **Build and run:**
@@ -30,22 +30,22 @@ This project has been converted from a Swift Package to a proper macOS App bundl
 4. **Find the built app:**
    - The `.app` bundle will be created in:
      ```
-     ~/Library/Developer/Xcode/DerivedData/LogicVoiceControl-*/Build/Products/Debug/LogicVoiceControl.app
+     ~/Library/Developer/Xcode/DerivedData/LogicGPT-*/Build/Products/Debug/LogicGPT.app
      ```
 
 ### Option 2: Build from Command Line
 
 1. **Build the project:**
    ```bash
-   xcodebuild -project LogicVoiceControl.xcodeproj \
-              -scheme LogicVoiceControl \
+   xcodebuild -project LogicGPT.xcodeproj \
+              -scheme LogicGPT \
               -configuration Debug \
               -derivedDataPath ./build
    ```
 
 2. **Find the built app:**
    ```
-   ./build/Build/Products/Debug/LogicVoiceControl.app
+   ./build/Build/Products/Debug/LogicGPT.app
    ```
 
 ## Setting Up Permissions
@@ -57,18 +57,18 @@ This project has been converted from a Swift Package to a proper macOS App bundl
 1. Open **System Settings** → **Privacy & Security** → **Accessibility**
 2. Click the **"+"** button (bottom left)
 3. Navigate to the built app:
-   - If running from Xcode: `~/Library/Developer/Xcode/DerivedData/LogicVoiceControl-*/Build/Products/Debug/LogicVoiceControl.app`
+   - If running from Xcode: `~/Library/Developer/Xcode/DerivedData/LogicGPT-*/Build/Products/Debug/LogicGPT.app`
    - Or wherever you built/installed it
-4. Select **LogicVoiceControl.app** and click **Open**
-5. **Enable the toggle** next to LogicVoiceControl
+4. Select **LogicGPT.app** and click **Open**
+5. **Enable the toggle** next to LogicGPT
 
 ### 2. Input Monitoring Permission
 
 1. Open **System Settings** → **Privacy & Security** → **Input Monitoring**
 2. Click the **"+"** button (bottom left)
 3. Navigate to the built app (same location as above)
-4. Select **LogicVoiceControl.app** and click **Open**
-5. **Enable the toggle** next to LogicVoiceControl
+4. Select **LogicGPT.app** and click **Open**
+5. **Enable the toggle** next to LogicGPT
 
 ### 3. Microphone Permission
 
@@ -78,24 +78,24 @@ The app will prompt for microphone access when you first use voice input. Click 
 
 After granting permissions:
 
-1. **Quit and restart LogicVoiceControl** (permissions only take effect after restart)
+1. **Quit and restart LogicGPT** (permissions only take effect after restart)
 2. Try the "mute track 1" command
 3. If you see permission errors, check:
    - System Settings → Privacy & Security → Accessibility
    - System Settings → Privacy & Security → Input Monitoring
-   - Both should show LogicVoiceControl as enabled
+   - Both should show LogicGPT as enabled
 
 ## Project Structure
 
 ```
 logic_ai_tool/
-├── LogicVoiceControl.xcodeproj/     # Xcode project file
+├── LogicGPT.xcodeproj/     # Xcode project file
 │   ├── project.pbxproj              # Project configuration
 │   └── xcshareddata/
 │       └── xcschemes/
-│           └── LogicVoiceControl.xcscheme
-├── LogicVoiceControl/                # Source files
-│   ├── LogicVoiceControlApp.swift   # App entry point (@main)
+│           └── LogicGPT.xcscheme
+├── LogicGPT/                # Source files
+│   ├── LogicGPTApp.swift   # App entry point (@main)
 │   ├── ContentView.swift             # SwiftUI interface
 │   ├── AppState.swift                # Observable state
 │   ├── CommandParser.swift           # Command parsing
@@ -106,7 +106,7 @@ logic_ai_tool/
 │   │   └── LogicAction.swift         # Action definitions
 │   ├── Config.plist                 # Deepgram API key
 │   ├── Info.plist                   # App metadata & permissions
-│   └── LogicVoiceControl.entitlements # App entitlements
+│   └── LogicGPT.entitlements # App entitlements
 ├── Package.swift.old                 # Archived (no longer used)
 └── README.md                         # Project documentation
 ```
@@ -114,7 +114,7 @@ logic_ai_tool/
 ## Key Differences from Swift Package
 
 1. **App Bundle:** The project now builds a `.app` bundle instead of a CLI executable
-2. **Bundle Identifier:** Set to `com.logicvoicecontrol.app` in Info.plist
+2. **Bundle Identifier:** Set to `com.logicgpt.app` in Info.plist
 3. **Entitlements:** Properly configured for microphone and Accessibility
 4. **Info.plist:** Contains usage descriptions for permissions
 5. **Xcode Project:** Full Xcode project structure with schemes and build configurations
@@ -157,6 +157,6 @@ logic_ai_tool/
 
 - The old `Package.swift` has been archived as `Package.swift.old`
 - The project is now a standard Xcode macOS App project
-- All source files remain in the `LogicVoiceControl/` directory
+- All source files remain in the `LogicGPT/` directory
 - The app bundle will be created in DerivedData during builds
 
