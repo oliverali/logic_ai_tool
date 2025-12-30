@@ -33,7 +33,7 @@ class LogicController {
     /// Performs startup validation of all required keybindings
     /// Call this once at app startup to warn about any missing bindings
     func validateStartupBindings(appState: AppState) {
-        keybindingManager.validateAllRequiredBindings(appState: appState)
+        _ = keybindingManager.validateAllRequiredBindings(appState: appState)
     }
 
     // MARK: - Core HID Event Functions
@@ -589,144 +589,144 @@ class LogicController {
             }
             sendHIDKey(binding.keyCode, modifiers: binding.modifiers, validationPassed: true)
             
-        case .applyReverb(let parameters):
+        case .applyReverb(_):
             print("[execute] Action: applyReverb")
             // NYI: Not yet implemented
             appState.setError("Reverb application is not yet implemented. Showing instructions instead.")
-            if let instructions = appState.currentInstructions {
+            if appState.currentInstructions != nil {
                 // Instructions already set by UnifiedIntentEngine
             }
             return
             
-        case .applyEQ(let parameters):
+        case .applyEQ(_):
             print("[execute] Action: applyEQ")
             // NYI: Not yet implemented
             appState.setError("EQ application is not yet implemented. Showing instructions instead.")
             return
             
-        case .applyCompression(let parameters):
+        case .applyCompression(_):
             print("[execute] Action: applyCompression")
             // NYI: Not yet implemented
             appState.setError("Compression application is not yet implemented. Showing instructions instead.")
             return
             
-        case .enhanceTransients(let parameters):
+        case .enhanceTransients(_):
             print("[execute] Action: enhanceTransients")
             // NYI: Not yet implemented
             appState.setError("Transient enhancement is not yet implemented. Showing instructions instead.")
             return
             
-        case .quantize(let parameters), .quantizeRegion(let parameters):
+        case .quantize(_), .quantizeRegion(_):
             print("[execute] Action: quantize")
             // NYI: Not yet implemented
             appState.setError("Quantization is not yet implemented. Showing instructions instead.")
             return
             
-        case .adjustVolume(let parameters):
+        case .adjustVolume(_):
             print("[execute] Action: adjustVolume")
             // NYI: Not yet implemented (different from setVolume which uses track numbers)
             appState.setError("Volume adjustment is not yet implemented. Showing instructions instead.")
             return
             
-        case .applyLowpassFilter(let parameters):
+        case .applyLowpassFilter(_):
             print("[execute] Action: applyLowpassFilter")
-            if let instructions = appState.currentInstructions {
+            if appState.currentInstructions != nil {
                 // Instructions already set by UnifiedIntentEngine
             }
             appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
-        case .applyHighpassFilter(let parameters):
+        case .applyHighpassFilter(_):
             print("[execute] Action: applyHighpassFilter")
-            if let instructions = appState.currentInstructions {
+            if appState.currentInstructions != nil {
                 // Instructions already set by UnifiedIntentEngine
             }
             appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
-        case .adjustPan(let parameters):
+        case .adjustPan(_):
             print("[execute] Action: adjustPan")
-            if let instructions = appState.currentInstructions {
+            if appState.currentInstructions != nil {
                 // Instructions already set by UnifiedIntentEngine
             }
             appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
-        case .adjustStereoWidth(let parameters):
+        case .adjustStereoWidth(_):
             print("[execute] Action: adjustStereoWidth")
-            if let instructions = appState.currentInstructions {
+            if appState.currentInstructions != nil {
                 // Instructions already set by UnifiedIntentEngine
             }
             appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
-        case .applyDelay(let parameters):
+        case .applyDelay(_):
             print("[execute] Action: applyDelay")
-            if let instructions = appState.currentInstructions {
+            if appState.currentInstructions != nil {
                 // Instructions already set by UnifiedIntentEngine
             }
             appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
-        case .applySaturation(let parameters):
+        case .applySaturation(_):
             print("[execute] Action: applySaturation")
-            if let instructions = appState.currentInstructions {
+            if appState.currentInstructions != nil {
                 // Instructions already set by UnifiedIntentEngine
             }
             appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
-        case .applyChorus(let parameters):
+        case .applyChorus(_):
             print("[execute] Action: applyChorus")
-            if let instructions = appState.currentInstructions {
+            if appState.currentInstructions != nil {
                 // Instructions already set by UnifiedIntentEngine
             }
             appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
-        case .applyModulation(let parameters):
+        case .applyModulation(_):
             print("[execute] Action: applyModulation")
-            if let instructions = appState.currentInstructions {
+            if appState.currentInstructions != nil {
                 // Instructions already set by UnifiedIntentEngine
             }
             appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
-        case .applyWidening(let parameters):
+        case .applyWidening(_):
             print("[execute] Action: applyWidening")
-            if let instructions = appState.currentInstructions {
+            if appState.currentInstructions != nil {
                 // Instructions already set by UnifiedIntentEngine
             }
             appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
-        case .noiseReduction(let parameters):
+        case .noiseReduction(_):
             print("[execute] Action: noiseReduction")
-            if let instructions = appState.currentInstructions {
+            if appState.currentInstructions != nil {
                 // Instructions already set by UnifiedIntentEngine
             }
             appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
-        case .timeStretch(let parameters):
+        case .timeStretch(_):
             print("[execute] Action: timeStretch")
-            if let instructions = appState.currentInstructions {
+            if appState.currentInstructions != nil {
                 // Instructions already set by UnifiedIntentEngine
             }
             appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
-        case .automateEffect(let parameters):
+        case .automateEffect(_):
             print("[execute] Action: automateEffect")
-            if let instructions = appState.currentInstructions {
+            if appState.currentInstructions != nil {
                 // Instructions already set by UnifiedIntentEngine
             }
             appState.setError("I am unable to execute the desired instructions; please see above")
             return
             
-        case .multiEffect(let parameters):
+        case .multiEffect(_):
             print("[execute] Action: multiEffect")
-            if let instructions = appState.currentInstructions {
+            if appState.currentInstructions != nil {
                 // Instructions already set by UnifiedIntentEngine
             }
             appState.setError("I am unable to execute the desired instructions; please see above")
@@ -734,7 +734,7 @@ class LogicController {
             
         case .selectNextTrack:
             print("[execute] Action: selectNextTrack")
-            if let instructions = appState.currentInstructions {
+            if appState.currentInstructions != nil {
                 // Instructions already set by UnifiedIntentEngine
             }
             appState.setError("I am unable to execute the desired instructions; please see above")
@@ -742,7 +742,7 @@ class LogicController {
             
         case .selectPreviousTrack:
             print("[execute] Action: selectPreviousTrack")
-            if let instructions = appState.currentInstructions {
+            if appState.currentInstructions != nil {
                 // Instructions already set by UnifiedIntentEngine
             }
             appState.setError("I am unable to execute the desired instructions; please see above")
@@ -795,7 +795,7 @@ class LogicController {
     func verifyPermissions() -> Bool {
         // Try to create a test event - if this fails, permissions are likely missing
         let src = CGEventSource(stateID: .hidSystemState)
-        guard let testEvent = CGEvent(keyboardEventSource: src, virtualKey: 0, keyDown: true) else {
+        guard let _ = CGEvent(keyboardEventSource: src, virtualKey: 0, keyDown: true) else {
             print("WARNING: Cannot create CGEvent - Accessibility/Input Monitoring permissions may be missing")
             return false
         }

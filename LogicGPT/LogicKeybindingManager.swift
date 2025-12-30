@@ -292,7 +292,7 @@ class LogicKeybindingManager {
             keyCommandsCache = keyCommands
         }
         
-        guard let keyCommands = keyCommandsCache else {
+        guard keyCommandsCache != nil else {
             return nil
         }
         
