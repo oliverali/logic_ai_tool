@@ -1,6 +1,6 @@
 # LogicGPT
 
-A voice-controlled assistant for Logic Pro that bridges natural language and professional music production workflows. Built with Human-AI Interaction principles to keep creators in control.
+A natural language assistant for Logic Pro that bridges typed and spoken commands with professional music production workflows. Built with Human-AI Interaction principles to keep creators in control.
 
 ## Overview
 
@@ -60,7 +60,18 @@ The AI assists but never replaces creative judgment. Complex decisions like effe
 
 ## Demo
 
-*[Demo video link will be added here]*
+🎥 **Full walkthrough (≈5 minutes)** demonstrating natural language commands
+(typed and spoken), ambiguity handling, user override, and Human-AI Interaction
+design principles.
+
+[Watch demo video](https://youtu.be/nn-Gqurrey8)
+
+**Timestamps:**
+- 0:00–0:18 — Introduction & problem overview  
+- 0:18–0:44 — Application UI/UX walkthrough  
+- 0:44–3:01 — End-to-end usage: natural language commands in real production workflows  
+- 3:01–3:22 — Pilot user study takeaways  
+- 3:22–5:48 — End-to-end usage continued, highlighting Human-AI Interaction principles
 
 ## Setup & Requirements
 
@@ -82,13 +93,15 @@ The AI assists but never replaces creative judgment. Complex decisions like effe
 2. **Configure API keys:**
    
    Copy the example configuration file:
-   ```bash
+     ```bash
    cp LogicGPT/Config.plist.example LogicGPT/Config.plist
    ```
    
    Edit `LogicGPT/Config.plist` and replace:
    - `YOUR_DEEPGRAM_API_KEY_HERE` with your Deepgram API key
    - `YOUR_OPENAI_API_KEY_HERE` with your OpenAI API key
+
+   **Note**: This repository intentionally does not include API keys or account-specific model IDs; users must provide their own credentials at runtime.
 
 3. **Open in Xcode:**
    ```bash
@@ -223,7 +236,7 @@ See [BUILD_INSTRUCTIONS.md](BUILD_INSTRUCTIONS.md) for detailed troubleshooting.
 
 ## License
 
-[Add license information here]
+MIT License
 
 ## Acknowledgments
 
