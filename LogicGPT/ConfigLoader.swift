@@ -57,9 +57,23 @@ class ConfigLoader {
         
         guard let path = configPath,
               let plist = NSDictionary(contentsOfFile: path) as? [String: Any] else {
+            #if DEBUG
             print("Warning: Config.plist not found")
+            print("DEBUG: Tried Bundle.main.path - \(Bundle.main.path(forResource: "Config", ofType: "plist") ?? "nil")")
+            if let execPath = Bundle.main.executablePath {
+                let execDir = (execPath as NSString).deletingLastPathComponent
+                print("DEBUG: Executable dir: \(execDir)")
+                print("DEBUG: Possible paths:")
+                print("  - \(execDir)/Config.plist")
+                print("  - \(execDir)/Resources/Config.plist")
+            }
+            #endif
             return
         }
+        
+        #if DEBUG
+        print("DEBUG: Config.plist found at: \(path)")
+        #endif
         
         config = plist
     }

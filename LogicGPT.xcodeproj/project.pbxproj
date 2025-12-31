@@ -9,9 +9,7 @@
 /* Begin PBXBuildFile section */
 		43C24CD32A233082071C9A30 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = F05C4A85F4BBBB63F19B520A /* AppState.swift */; };
 		4B09C4AA3EC468039C3CF867 /* UnifiedIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01E4D0C7670C3931564D553A /* UnifiedIntent.swift */; };
-		4F5F1D3B56AD60955E663BB2 /* ContentView_Redesigned.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8685C25CB1B974F113473383 /* ContentView_Redesigned.swift */; };
 		5234BCF194E1A25AECED784A /* LogicKeybindingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCD3AD091BC06219D11705F5 /* LogicKeybindingManager.swift */; };
-		5667F8EF7AADD37528E102E4 /* ContentView_Original.swift.backup in Resources */ = {isa = PBXBuildFile; fileRef = F5BC90D2DBCBFAEE64108D12 /* ContentView_Original.swift.backup */; };
 		706089E98E3C982F3D6B504B /* CommandParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80BDFCE7DE48A383C7A42036 /* CommandParser.swift */; };
 		72B16E73E1F60358C6F59162 /* PluginColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FB1ED57AC27A4ECB8E75581 /* PluginColors.swift */; };
 		73DE22F7811A51FEC71F5325 /* PluginComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01D7D05BB59DFF0357A39C4 /* PluginComponents.swift */; };
@@ -23,6 +21,7 @@
 		E251825B7B72693646063345 /* LogicGPTApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B04F2A64028930BA40D6B7A /* LogicGPTApp.swift */; };
 		E27B9B370B85EFACB09B058C /* LogicController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B214EDBBDD79722F67268706 /* LogicController.swift */; };
 		FFDEC370119ABD42EEDE4C99 /* UnifiedIntentEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCB5CDF77E6AFABB84FE0BD6 /* UnifiedIntentEngine.swift */; };
+		A1B2C3D4E5F6789012345678 /* Config.plist in Resources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F678901234567890 /* Config.plist */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -32,7 +31,6 @@
 		6FB1ED57AC27A4ECB8E75581 /* PluginColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PluginColors.swift; sourceTree = "<group>"; };
 		7E7436060DC003E1AC522396 /* LogicAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogicAction.swift; sourceTree = "<group>"; };
 		80BDFCE7DE48A383C7A42036 /* CommandParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandParser.swift; sourceTree = "<group>"; };
-		8685C25CB1B974F113473383 /* ContentView_Redesigned.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView_Redesigned.swift; sourceTree = "<group>"; };
 		9B483CB1772BBD1F7F176496 /* ConfigLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigLoader.swift; sourceTree = "<group>"; };
 		9CB34C9F2BE2C9948D17875F /* LogicGPT.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LogicGPT.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A6D2B0513EA41FE5BC3F3F2C /* DeepgramManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepgramManager.swift; sourceTree = "<group>"; };
@@ -42,8 +40,8 @@
 		F01D7D05BB59DFF0357A39C4 /* PluginComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PluginComponents.swift; sourceTree = "<group>"; };
 		F05C4A85F4BBBB63F19B520A /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		F59CCEF4D551C84FA54B1CE1 /* UnifiedEnginePrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedEnginePrompt.swift; sourceTree = "<group>"; };
-		F5BC90D2DBCBFAEE64108D12 /* ContentView_Original.swift.backup */ = {isa = PBXFileReference; lastKnownFileType = text; path = ContentView_Original.swift.backup; sourceTree = "<group>"; };
 		FCB5CDF77E6AFABB84FE0BD6 /* UnifiedIntentEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedIntentEngine.swift; sourceTree = "<group>"; };
+		B2C3D4E5F678901234567890 /* Config.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Config.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -58,11 +56,10 @@
 		2F00138E4E8EDFA0CA9E8608 /* LogicGPT */ = {
 			isa = PBXGroup;
 			children = (
+				B2C3D4E5F678901234567890 /* Config.plist */,
 				F05C4A85F4BBBB63F19B520A /* AppState.swift */,
 				80BDFCE7DE48A383C7A42036 /* CommandParser.swift */,
 				9B483CB1772BBD1F7F176496 /* ConfigLoader.swift */,
-				F5BC90D2DBCBFAEE64108D12 /* ContentView_Original.swift.backup */,
-				8685C25CB1B974F113473383 /* ContentView_Redesigned.swift */,
 				103693E2A8D04DE56E0EED0A /* ContentView.swift */,
 				A6D2B0513EA41FE5BC3F3F2C /* DeepgramManager.swift */,
 				B214EDBBDD79722F67268706 /* LogicController.swift */,
@@ -169,7 +166,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				5667F8EF7AADD37528E102E4 /* ContentView_Original.swift.backup in Resources */,
+				A1B2C3D4E5F6789012345678 /* Config.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -184,7 +181,6 @@
 				706089E98E3C982F3D6B504B /* CommandParser.swift in Sources */,
 				8079B5E807F5B751E1C860E1 /* ConfigLoader.swift in Sources */,
 				CFD6CC5586BF8C18DDE69CED /* ContentView.swift in Sources */,
-				4F5F1D3B56AD60955E663BB2 /* ContentView_Redesigned.swift in Sources */,
 				94EDD41C794B275DBA2E0F0F /* DeepgramManager.swift in Sources */,
 				814720028D4C2BB62FA8269F /* LogicAction.swift in Sources */,
 				E27B9B370B85EFACB09B058C /* LogicController.swift in Sources */,

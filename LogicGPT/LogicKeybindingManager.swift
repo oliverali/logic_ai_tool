@@ -101,7 +101,9 @@ class LogicKeybindingManager {
         commandMap.removeAll()
         
         guard FileManager.default.fileExists(atPath: preferencesPath.path) else {
+            #if DEBUG
             print("Logic Pro preferences not found at: \(preferencesPath.path)")
+            #endif
             print("Using default key bindings")
             // All bindings are defaults
             for (key, defaultBinding) in defaultBindings {
@@ -179,9 +181,11 @@ class LogicKeybindingManager {
 
     /// Prints loaded key bindings for debugging
     private func printLoadedBindings() {
+        #if DEBUG
         print("\n=== Logic Pro Key Bindings Loaded ===")
         print("Source: \(FileManager.default.fileExists(atPath: preferencesPath.path) ? preferencesPath.path : "Using defaults")")
         print("")
+        #endif
         
         // Group by command type for better readability
         let trackSelectionKeys = commandMap.keys.filter { $0.starts(with: "selectTrack") }.sorted()
@@ -322,19 +326,29 @@ class LogicKeybindingManager {
     func getPreviousTrackBinding() -> Keybinding? {
         // Load preferences if needed
         if keyCommandsCache == nil {
+            #if DEBUG
             print("[BINDING] Cache is nil, loading preferences from: \(preferencesPath.path)")
+            #endif
             guard FileManager.default.fileExists(atPath: preferencesPath.path) else {
+                #if DEBUG
                 print("[BINDING] ERROR: Preferences file does not exist at: \(preferencesPath.path)")
+                #endif
                 return nil
             }
             
+            #if DEBUG
             print("[BINDING] Preferences file exists, reading...")
+            #endif
             guard let prefs = NSDictionary(contentsOf: preferencesPath) as? [String: Any] else {
+                #if DEBUG
                 print("[BINDING] ERROR: Failed to read preferences file as dictionary")
+                #endif
                 return nil
             }
             
+            #if DEBUG
             print("[BINDING] Preferences loaded, looking for KeyCommands...")
+            #endif
             guard let keyCommands = prefs["KeyCommands"] as? [String: [String: Any]] else {
                 print("[BINDING] ERROR: KeyCommands dictionary not found in preferences")
                 return nil
@@ -408,15 +422,23 @@ class LogicKeybindingManager {
     func getNextTrackBinding() -> Keybinding? {
         // Load preferences if needed (cache should already be loaded by getPreviousTrackBinding, but check anyway)
         if keyCommandsCache == nil {
+            #if DEBUG
             print("[BINDING] Cache is nil, loading preferences from: \(preferencesPath.path)")
+            #endif
             guard FileManager.default.fileExists(atPath: preferencesPath.path) else {
+                #if DEBUG
                 print("[BINDING] ERROR: Preferences file does not exist at: \(preferencesPath.path)")
+                #endif
                 return nil
             }
             
+            #if DEBUG
             print("[BINDING] Preferences file exists, reading...")
+            #endif
             guard let prefs = NSDictionary(contentsOf: preferencesPath) as? [String: Any] else {
+                #if DEBUG
                 print("[BINDING] ERROR: Failed to read preferences file as dictionary")
+                #endif
                 return nil
             }
             

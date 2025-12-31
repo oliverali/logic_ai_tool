@@ -26,7 +26,7 @@ Voice/Text Input → Speech Recognition (Deepgram) → Intent Understanding (GPT
 
 1. **Input**: User speaks or types a command
 2. **Speech Recognition**: Deepgram converts voice to text (if voice mode)
-3. **Intent Parsing**: Fine-tuned GPT model interprets the command and extracts structured intent
+3. **Intent Parsing**: A GPT-based intent engine (fine-tuned when available) interprets the command and extracts structured intent
 4. **Action Execution**: System sends keyboard events to Logic Pro via HID-level injection
 5. **Feedback**: User sees interpreted command and can confirm, clarify, or cancel
 
@@ -100,8 +100,15 @@ design principles.
    Edit `LogicGPT/Config.plist` and replace:
    - `YOUR_DEEPGRAM_API_KEY_HERE` with your Deepgram API key
    - `YOUR_OPENAI_API_KEY_HERE` with your OpenAI API key
-
-   **Note**: This repository intentionally does not include API keys or account-specific model IDs; users must provide their own credentials at runtime.
+   
+   **Important**: After creating `Config.plist`, you must add it to the Xcode project:
+   1. In Xcode, right-click the `LogicGPT` folder in Project Navigator
+   2. Select **"Add Files to LogicGPT..."**
+   3. Select `LogicGPT/Config.plist`
+   4. Ensure **"Add to targets: LogicGPT"** is checked
+   5. Click **"Add"**
+   
+   **Note**: This repository intentionally does not include API keys or account-specific model IDs; users must provide their own credentials at runtime. This project requires users to provide their own API credentials; no hosted services or shared models are provided.
 
 3. **Open in Xcode:**
    ```bash

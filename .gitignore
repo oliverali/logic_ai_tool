@@ -13,6 +13,7 @@ xcuserdata/
 Package.resolved
 
 # Build artifacts
+build/
 *.o
 *.a
 *.dylib

@@ -9,7 +9,7 @@
 import Foundation
 
 struct UnifiedEnginePrompt {
-    /// System prompt for GPT-4o-mini fine-tuned model
+    /// System prompt for Unified Intent Engine (used by both fine-tuned gpt-3.5-turbo and base fallback gpt-4o-mini)
     /// This is the single source of truth for the engine's behavior
     static let systemPrompt = """
 SYSTEM MESSAGE — LogicGPT Unified Intent Engine

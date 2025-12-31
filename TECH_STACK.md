@@ -68,7 +68,7 @@
   - Format: Linear16 PCM, 16kHz, mono
   - Protocol: WebSocket (WSS)
 - **OpenAI GPT-3.5-Turbo API**: Natural language understanding
-  - Base model: `gpt-3.5-turbo`
+  - Base model: `gpt-4o-mini`
   - Fine-tuned model: Custom model trained on 330+ examples
   - Model ID stored in `Config/finetuned_model.txt`
   - Falls back to base model if fine-tuned model not found
@@ -358,6 +358,8 @@ Audio Input → AVAudioEngine → Format Conversion → WebSocket → Deepgram
 
 **Key Features**:
 - **Fine-Tuned Model**: Custom GPT-3.5-Turbo model trained on 330+ examples
+  - Fine-tuning was performed on gpt-3.5-turbo due to OpenAI fine-tuning availability constraints at the time; base fallback uses gpt-4o-mini for improved general reliability.
+  - When no fine-tuned model is present, the system falls back to a modern general-purpose GPT model to prioritize instruction-following reliability and safe behavior.
 - **Intent Classification**: Maps natural language to 30+ distinct intents
 - **Instruction Generation**: Automatically creates actionable step-by-step instructions
 - **Clarification System**: Asks follow-up questions for ambiguous commands
@@ -378,7 +380,7 @@ struct UnifiedIntentResponse {
 - `extractJSON(from:)`: Extracts JSON from markdown code blocks
 
 **Model Configuration**:
-- Base model: `gpt-3.5-turbo`
+- Base model: `gpt-4o-mini`
 - Fine-tuned model: Loaded from `Config/finetuned_model.txt`
 - Temperature: 0.5
 - Max tokens: 500
@@ -848,7 +850,7 @@ enum LogicAction: Equatable {
 8. UnifiedIntentEngine:
    a. Checks OpenAI API key
    b. Builds conversation context with system prompt
-   c. Sends request to GPT-3.5-Turbo (fine-tuned model if available)
+   c. Sends request to GPT-based model (fine-tuned when available, otherwise base fallback)
    d. Receives structured JSON response
    e. Parses UnifiedIntentResponse (intent + instructions)
    f. Handles clarification requests if needed

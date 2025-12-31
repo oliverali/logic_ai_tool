@@ -73,7 +73,7 @@ class DeepgramManager: NSObject, ObservableObject {
             if !granted {
                 DispatchQueue.main.async {
                     let bundleID = Bundle.main.bundleIdentifier ?? "unknown"
-                    let errorMessage = "Microphone permission denied. Please enable microphone access for LogicGPT (bundle ID: \(bundleID)) in System Settings > Privacy & Security > Microphone.\n\nNote: If you see 'LogicVoiceControl' in the list, that's the old app name. You need to enable 'LogicGPT' instead."
+                    let errorMessage = "Microphone permission denied. Please enable microphone access for LogicGPT (bundle ID: \(bundleID)) in System Settings > Privacy & Security > Microphone."
                     self.appState?.setError(errorMessage)
                     self.appState?.isListening = false
                     self.appState?.setStatus(.idle)
@@ -81,7 +81,7 @@ class DeepgramManager: NSObject, ObservableObject {
                     // Offer to open System Settings with clear bundle ID information
                     let alert = NSAlert()
                     alert.messageText = "Microphone Permission Required"
-                    alert.informativeText = "LogicGPT needs microphone access to capture voice commands.\n\nYour app is running with bundle ID: \(bundleID)\n\nPlease enable microphone access for \"LogicGPT\" (or \(bundleID)) in System Settings.\n\nNote: If you see \"LogicVoiceControl\" in the list, that's the old app name - you need to enable \"LogicGPT\" instead."
+                    alert.informativeText = "LogicGPT needs microphone access to capture voice commands.\n\nYour app is running with bundle ID: \(bundleID)\n\nPlease enable microphone access for \"LogicGPT\" (or \(bundleID)) in System Settings."
                     alert.alertStyle = .informational
                     alert.addButton(withTitle: "Open System Settings")
                     alert.addButton(withTitle: "Cancel")

@@ -13,11 +13,23 @@ class UnifiedIntentEngine {
     private let apiEndpoint = "https://api.openai.com/v1/chat/completions"
     
     // Model Configuration
-    // - Base model: "gpt-3.5-turbo"
+    // - Base fallback model: gpt-4o-mini
+    //   Used when no fine-tuned model is available; prioritizes schema adherence
+    //   and conservative behavior over domain optimization.
     // - Fine-tuned model: Loaded from Config/finetuned_model.txt
-    // Falls back to base model if fine-tuned model not found
+    //   Falls back to base model if fine-tuned model not found
     private var model: String {
-        ConfigLoader.shared.getFinetunedModelName() ?? "gpt-3.5-turbo"
+        if let finetunedModel = ConfigLoader.shared.getFinetunedModelName() {
+            #if DEBUG
+            print("Using fine-tuned model: \(finetunedModel)")
+            #endif
+            return finetunedModel
+        } else {
+            #if DEBUG
+            print("Using base model: gpt-4o-mini")
+            #endif
+            return "gpt-4o-mini"
+        }
     }
     
     private let maxRetries = 2
