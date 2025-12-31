@@ -29,19 +29,14 @@ class DeepgramManager: NSObject, ObservableObject {
     }
     
     private func logBundleIdentifier() {
-        if let bundleID = Bundle.main.bundleIdentifier {
-            print("[DeepgramManager] Bundle Identifier: \(bundleID)")
-        } else {
+        if Bundle.main.bundleIdentifier == nil {
             print("[DeepgramManager] WARNING: Bundle identifier not found")
         }
-        print("[DeepgramManager] Bundle Name: \(Bundle.main.bundlePath)")
     }
     
     private func loadAPIKey() {
         apiKey = ConfigLoader.shared.getDeepgramAPIKey()
-        if let key = apiKey {
-            print("[DeepgramManager] API key loaded successfully (length: \(key.count))")
-        } else {
+        if apiKey == nil {
             print("[DeepgramManager] WARNING: API key not loaded - Config.plist may not be found or key is missing")
         }
     }

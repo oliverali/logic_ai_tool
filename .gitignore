@@ -1,10 +1,10 @@
 # Xcode
 .DS_Store
-*.xcodeproj
 *.xcworkspace
 xcuserdata/
 *.xcuserstate
 *.xcuserdatad
+# Note: .xcodeproj should be committed (project file), only ignore user-specific data
 
 # Swift Package Manager
 .build/
@@ -27,4 +27,11 @@ Package.resolved
 
 # Environment variables
 .env
+
+# Configuration files with sensitive data
+LogicGPT/Config.plist
+Config/finetuned_model.txt
+
+# Example files should NOT be ignored
+!*.example
 

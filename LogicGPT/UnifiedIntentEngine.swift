@@ -24,7 +24,11 @@ class UnifiedIntentEngine {
     
     private init() {}
     
-    /// Parses user input into structured intent response
+    /// Parses user input into structured intent response using fine-tuned GPT model
+    /// 
+    /// System flow: Natural language → GPT API → Structured JSON (intent + parameters + instructions)
+    /// Handles clarification requests by maintaining conversation context
+    /// 
     /// - Parameters:
     ///   - input: User's command text
     ///   - lastUserCommand: Previous command for clarification context (optional)
@@ -36,16 +40,16 @@ class UnifiedIntentEngine {
             return
         }
         
-        // Build conversation context
+        // Build conversation context for GPT API
         var messages: [[String: String]] = []
         
-        // System prompt
+        // System prompt defines the intent classification schema and behavior
         messages.append([
             "role": "system",
             "content": UnifiedEnginePrompt.systemPrompt
         ])
         
-        // Add context if this is a clarification
+        // Add context if this is a clarification (maintains conversation history)
         if let lastCommand = lastUserCommand {
             messages.append([
                 "role": "assistant",

@@ -1,0 +1,412 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1845d21c44cd4fbeada02d0e /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 390db433f42840ab99b5c59d /* ContentView.swift */; };
+		2be49abfb58e4a3a8cf41f02 /* DeepgramManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2e8c365fc36643e084415e86 /* DeepgramManager.swift */; };
+		37386664363438622d616236662d343364352d623030372d /* LogicKeybindingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64316438663731652d626262382d343235642d393763642d /* LogicKeybindingManager.swift */; };
+		4de534fd1b8b45498c548816 /* CommandParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 103407177a5749139cb1f0cc /* CommandParser.swift */; };
+		80a70fd5761f455694cc7c6c /* LogicVoiceControlApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 018fce9d43874ce7bd716474 /* LogicVoiceControlApp.swift */; };
+		9f0c36271ec446619575ef28 /* LogicAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = c129c8d3bbe3454d8aef950c /* LogicAction.swift */; };
+		F7A89AC82EE69F6A00989286 /* UnifiedIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A89AC72EE69F6A00989286 /* UnifiedIntent.swift */; };
+		F7A89ACA2EE69F7F00989286 /* UnifiedIntentEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A89AC92EE69F7F00989286 /* UnifiedIntentEngine.swift */; };
+		F7A89ACF2EE69FDA00989286 /* UnifiedEnginePrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A89ACD2EE69FDA00989286 /* UnifiedEnginePrompt.swift */; };
+		F7A89AD32EE6A85900989286 /* PluginColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A89AD02EE6A85900989286 /* PluginColors.swift */; };
+		F7A89AD42EE6A85900989286 /* PluginComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A89AD12EE6A85900989286 /* PluginComponents.swift */; };
+		F7A89AD62EE6A86F00989286 /* ContentView_Redesigned.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7A89AD52EE6A86F00989286 /* ContentView_Redesigned.swift */; };
+		a2d2186517574a6aabe11502 /* Config.plist in Resources */ = {isa = PBXBuildFile; fileRef = 63e3660b74804095a16be119 /* Config.plist */; };
+		f1ec4a120bec4977b8d33a19 /* ConfigLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1e385e5c514a47f597b23990 /* ConfigLoader.swift */; };
+		f6c988617c014c4f8d9ed51c /* LogicController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 868a32827a2f4530b5887e9e /* LogicController.swift */; };
+		fab4c8cdf4054159b76142d1 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 999a5e5bec17436fb2826f28 /* AppState.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		018fce9d43874ce7bd716474 /* LogicVoiceControlApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogicVoiceControlApp.swift; sourceTree = "<group>"; };
+		103407177a5749139cb1f0cc /* CommandParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandParser.swift; sourceTree = "<group>"; };
+		1e385e5c514a47f597b23990 /* ConfigLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigLoader.swift; sourceTree = "<group>"; };
+		2e8c365fc36643e084415e86 /* DeepgramManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepgramManager.swift; sourceTree = "<group>"; };
+		390db433f42840ab99b5c59d /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		63e3660b74804095a16be119 /* Config.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Config.plist; sourceTree = "<group>"; };
+		64316438663731652d626262382d343235642d393763642d /* LogicKeybindingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogicKeybindingManager.swift; sourceTree = "<group>"; };
+		6ff7d89f6f79466c97a1bd6d /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		868a32827a2f4530b5887e9e /* LogicController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogicController.swift; sourceTree = "<group>"; };
+		999a5e5bec17436fb2826f28 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		F7A89AC72EE69F6A00989286 /* UnifiedIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedIntent.swift; sourceTree = "<group>"; };
+		F7A89AC92EE69F7F00989286 /* UnifiedIntentEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedIntentEngine.swift; sourceTree = "<group>"; };
+		F7A89ACD2EE69FDA00989286 /* UnifiedEnginePrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedEnginePrompt.swift; sourceTree = "<group>"; };
+		F7A89AD02EE6A85900989286 /* PluginColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PluginColors.swift; sourceTree = "<group>"; };
+		F7A89AD12EE6A85900989286 /* PluginComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PluginComponents.swift; sourceTree = "<group>"; };
+		F7A89AD52EE6A86F00989286 /* ContentView_Redesigned.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView_Redesigned.swift; sourceTree = "<group>"; };
+		af29f2d829e44cc7b81bc20f /* LogicVoiceControl.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LogicVoiceControl.entitlements; sourceTree = "<group>"; };
+		c129c8d3bbe3454d8aef950c /* LogicAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogicAction.swift; sourceTree = "<group>"; };
+		c617a5bd5cb14a08bcd9a1f6 /* LogicVoiceControl.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LogicVoiceControl.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		65ef5eaad0f54c2d96580f87 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		082de86bbc29465a85a4393d /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				F7A89AC72EE69F6A00989286 /* UnifiedIntent.swift */,
+				F7A89AC92EE69F7F00989286 /* UnifiedIntentEngine.swift */,
+				c129c8d3bbe3454d8aef950c /* LogicAction.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		1630a01f92f745ac9f758abf /* LogicVoiceControl */ = {
+			isa = PBXGroup;
+			children = (
+				018fce9d43874ce7bd716474 /* LogicVoiceControlApp.swift */,
+				390db433f42840ab99b5c59d /* ContentView.swift */,
+				999a5e5bec17436fb2826f28 /* AppState.swift */,
+				103407177a5749139cb1f0cc /* CommandParser.swift */,
+				1e385e5c514a47f597b23990 /* ConfigLoader.swift */,
+				2e8c365fc36643e084415e86 /* DeepgramManager.swift */,
+				868a32827a2f4530b5887e9e /* LogicController.swift */,
+				64316438663731652d626262382d343235642d393763642d /* LogicKeybindingManager.swift */,
+				F7A89AD52EE6A86F00989286 /* ContentView_Redesigned.swift */,
+				F7A89AD22EE6A85900989286 /* UI */,
+				F7A89ACE2EE69FDA00989286 /* Prompts */,
+				082de86bbc29465a85a4393d /* Models */,
+				63e3660b74804095a16be119 /* Config.plist */,
+				6ff7d89f6f79466c97a1bd6d /* Info.plist */,
+				af29f2d829e44cc7b81bc20f /* LogicVoiceControl.entitlements */,
+			);
+			path = LogicVoiceControl;
+			sourceTree = "<group>";
+		};
+		8c7b18f2c7d94801995bfc78 = {
+			isa = PBXGroup;
+			children = (
+				1630a01f92f745ac9f758abf /* LogicVoiceControl */,
+				f9b6f3dfa6fd419d95562a67 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F7A89ACE2EE69FDA00989286 /* Prompts */ = {
+			isa = PBXGroup;
+			children = (
+				F7A89ACD2EE69FDA00989286 /* UnifiedEnginePrompt.swift */,
+			);
+			path = Prompts;
+			sourceTree = "<group>";
+		};
+		F7A89AD22EE6A85900989286 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				F7A89AD02EE6A85900989286 /* PluginColors.swift */,
+				F7A89AD12EE6A85900989286 /* PluginComponents.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		f9b6f3dfa6fd419d95562a67 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				c617a5bd5cb14a08bcd9a1f6 /* LogicVoiceControl.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		8412ead678884186996d15e0 /* LogicVoiceControl */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 00fdd8dff80c49eca2a394fa /* Build configuration list for PBXNativeTarget "LogicVoiceControl" */;
+			buildPhases = (
+				f22d2f769e384b31ab572ddd /* Sources */,
+				65ef5eaad0f54c2d96580f87 /* Frameworks */,
+				4d80ef0122a84f418548a568 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LogicVoiceControl;
+			productName = LogicVoiceControl;
+			productReference = c617a5bd5cb14a08bcd9a1f6 /* LogicVoiceControl.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		80a70fd5761f455694cc7c6b /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+			};
+			buildConfigurationList = 1845d21c44cd4fbeada02d0f /* Build configuration list for PBXProject "LogicVoiceControl" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 8c7b18f2c7d94801995bfc78;
+			productRefGroup = f9b6f3dfa6fd419d95562a67 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				8412ead678884186996d15e0 /* LogicVoiceControl */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4d80ef0122a84f418548a568 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				a2d2186517574a6aabe11502 /* Config.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		f22d2f769e384b31ab572ddd /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				80a70fd5761f455694cc7c6c /* LogicVoiceControlApp.swift in Sources */,
+				1845d21c44cd4fbeada02d0e /* ContentView.swift in Sources */,
+				F7A89AC82EE69F6A00989286 /* UnifiedIntent.swift in Sources */,
+				fab4c8cdf4054159b76142d1 /* AppState.swift in Sources */,
+				4de534fd1b8b45498c548816 /* CommandParser.swift in Sources */,
+				f1ec4a120bec4977b8d33a19 /* ConfigLoader.swift in Sources */,
+				2be49abfb58e4a3a8cf41f02 /* DeepgramManager.swift in Sources */,
+				F7A89ACA2EE69F7F00989286 /* UnifiedIntentEngine.swift in Sources */,
+				F7A89AD32EE6A85900989286 /* PluginColors.swift in Sources */,
+				F7A89AD42EE6A85900989286 /* PluginComponents.swift in Sources */,
+				F7A89ACF2EE69FDA00989286 /* UnifiedEnginePrompt.swift in Sources */,
+				f6c988617c014c4f8d9ed51c /* LogicController.swift in Sources */,
+				37386664363438622d616236662d343364352d623030372d /* LogicKeybindingManager.swift in Sources */,
+				F7A89AD62EE6A86F00989286 /* ContentView_Redesigned.swift in Sources */,
+				9f0c36271ec446619575ef28 /* LogicAction.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		103407177a5749139cb1f0cd /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = LogicVoiceControl/LogicVoiceControl.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = N46NM8XKVQ;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LogicVoiceControl/Info.plist;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.logicvoicecontrol.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		1e385e5c514a47f597b23991 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = LogicVoiceControl/LogicVoiceControl.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = N46NM8XKVQ;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LogicVoiceControl/Info.plist;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.logicvoicecontrol.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		999a5e5bec17436fb2826f29 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		fab4c8cdf4054159b76142d0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		00fdd8dff80c49eca2a394fa /* Build configuration list for PBXNativeTarget "LogicVoiceControl" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				103407177a5749139cb1f0cd /* Debug */,
+				1e385e5c514a47f597b23991 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1845d21c44cd4fbeada02d0f /* Build configuration list for PBXProject "LogicVoiceControl" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				fab4c8cdf4054159b76142d0 /* Debug */,
+				999a5e5bec17436fb2826f29 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 80a70fd5761f455694cc7c6b /* Project object */;
+}

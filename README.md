@@ -1,285 +1,230 @@
 # LogicGPT
 
-A macOS app that allows you to control Logic Pro using natural language commands. Features a premium DAW plugin-style UI with voice and typed input modes, powered by Deepgram speech recognition and a fine-tuned GPT-3.5-Turbo model for intent understanding.
+A voice-controlled assistant for Logic Pro that bridges natural language and professional music production workflows. Built with Human-AI Interaction principles to keep creators in control.
 
-## Assignment Submission Information
+## Overview
 
-### Open-Source Code
-**No open-source code was imported or used in this project.** 
+LogicGPT enables musicians and producers to control Logic Pro using natural language commands—either spoken or typed. The system interprets creative intent and translates it into DAW actions while maintaining transparency, allowing for clarification when needed, and keeping the human as the ultimate creative decision-maker.
 
-### Implementation Overview
+**Built as part of Carnegie Mellon University's Human-AI Interaction course.**
 
-This application is a complete, original implementation of a voice-controlled DAW (Digital Audio Workstation) companion app. The following components were implemented from scratch:
+## The Problem
 
-#### Core Architecture
-- **Unified Intent Engine**: Custom-built natural language processing system that uses a fine-tuned GPT-3.5-Turbo model to parse user commands into structured actions
-- **Deepgram Integration**: Real-time speech-to-text implementation using Deepgram's WebSocket API for voice input
-- **Logic Pro Integration**: Custom HID (Human Interface Device) event system that sends keyboard commands to Logic Pro using CoreGraphics CGEvent API
-- **Keybinding Manager**: System that reads and validates Logic Pro's key bindings from macOS preferences to ensure commands execute correctly
+Professional DAWs like Logic Pro have powerful capabilities, but they often require:
+- Memorizing keyboard shortcuts or navigating complex menus
+- Breaking creative flow to execute technical tasks
+- Learning unintuitive workflows for common operations
 
-#### User Interface
-- **Premium DAW Plugin-Style UI**: Custom SwiftUI interface designed to match professional audio software aesthetics
-- **Dual Input Modes**: Voice and typed command input with seamless mode switching
-- **Real-time Feedback**: Live transcript display, command interpretation visualization, and step-by-step instruction rendering
-- **State Management**: Observable state system for managing app lifecycle, permissions, and command execution flow
+LogicGPT addresses this by providing an intelligent interface that understands natural language commands like "make the drums punchier" or "fade in track 2 slowly" and translates them into precise DAW actions.
 
-#### Natural Language Processing
-- **Fine-Tuned Model**: Created and trained a custom GPT-3.5-Turbo model on 330+ examples of natural language DAW commands
-- **Intent Classification**: System that maps natural language to 30+ distinct Logic Pro actions (play, stop, effects, automation, etc.)
-- **Clarification System**: Handles ambiguous commands by asking follow-up questions
-- **Instruction Generation**: Automatically generates step-by-step instructions for complex or non-automatable commands
+## System Flow
 
-#### Command Execution
-- **Keyboard Event Injection**: Low-level keyboard event system that simulates key presses in Logic Pro
-- **Permission Management**: Handles macOS Accessibility and Input Monitoring permissions required for system-level keyboard control
-- **Logic Pro Activation**: Ensures Logic Pro is active and focused before executing commands
-- **Error Handling**: Comprehensive error handling for missing permissions, invalid commands, and API failures
+```
+Voice/Text Input → Speech Recognition (Deepgram) → Intent Understanding (GPT) 
+→ Command Execution (HID Events) → Logic Pro Action
+```
 
-#### Data & Configuration
-- **Config Management**: System for securely storing and loading API keys and configuration
-- **Fine-Tuning Pipeline**: Python scripts for dataset preparation, model fine-tuning, and deployment
-- **Training Dataset**: Curated dataset of 330+ natural language command examples with structured responses
+1. **Input**: User speaks or types a command
+2. **Speech Recognition**: Deepgram converts voice to text (if voice mode)
+3. **Intent Parsing**: Fine-tuned GPT model interprets the command and extracts structured intent
+4. **Action Execution**: System sends keyboard events to Logic Pro via HID-level injection
+5. **Feedback**: User sees interpreted command and can confirm, clarify, or cancel
 
-### Technical Implementation Details
+## Human-AI Interaction Principles
 
-All code was written in Swift using:
-- **SwiftUI** for the user interface
-- **AppKit** for macOS integration
-- **CoreGraphics** for keyboard event injection
-- **URLSession** for API communication (Deepgram WebSocket, OpenAI REST)
-- **Foundation** for data structures and JSON parsing
+### Ambiguity Handling
+When a command is ambiguous (e.g., "make it brighter"), the system asks clarifying questions rather than making assumptions. This ensures the AI serves the user's intent, not its own interpretation.
 
-The application integrates with external APIs (Deepgram for speech recognition, OpenAI for language understanding) but all integration code, error handling, and business logic are original implementations.
+### Transparency
+All actions are visible to the user before execution. The system displays:
+- What command was interpreted
+- What action will be performed
+- Step-by-step instructions for complex operations
 
-## ⚠️ Important: Project Structure Change
+### User Control & Override
+- **Execute/Explain Toggle**: Users can preview instructions without executing
+- **Cancellation**: Commands can be cancelled at any time
+- **Manual Override**: System acknowledges when actions require manual steps
+- **No Irreversible Actions**: The system never performs destructive operations without explicit confirmation
 
-**This project has been converted from a Swift Package to a proper macOS App bundle (`.app`).** This is required for the app to request macOS Accessibility and Input Monitoring permissions, which are necessary for sending keyboard events to Logic Pro.
+### Human as Creative Decision-Maker
+The AI assists but never replaces creative judgment. Complex decisions like effect selection, automation curves, and mix adjustments always remain under user control, with the system providing guidance rather than automation.
 
-**See [BUILD_INSTRUCTIONS.md](BUILD_INSTRUCTIONS.md) for detailed build and setup instructions.**
+## Tech Stack
 
-## Prerequisites
+- **SwiftUI**: Modern declarative UI framework for macOS
+- **Deepgram**: Real-time speech recognition via WebSocket API
+- **OpenAI (GPT family)**: Fine-tuned model for intent understanding and instruction generation
+- **CoreGraphics/CGEvent**: Low-level HID keyboard event injection for DAW control
+- **AppKit**: macOS integration, permissions, and system-level access
 
+## Demo
+
+*[Demo video link will be added here]*
+
+## Setup & Requirements
+
+### Prerequisites
 - macOS 13.0 or later
 - Xcode 15.0 or later
-- Logic Pro installed
-- Deepgram API key
-- OpenAI API key (for Unified Intent Engine)
+- Logic Pro installed and configured
+- Deepgram API key ([get one here](https://deepgram.com))
+- OpenAI API key ([get one here](https://platform.openai.com))
 
-## Quick Start
+### Quick Start
 
-1. **Add your API keys:**
+1. **Clone the repository:**
+   ```bash
+   git clone <repository-url>
+   cd LogicGPT
+   ```
+
+2. **Configure API keys:**
    
-   **Option A: Config.plist (Recommended for app bundle)**
-   - Open `LogicGPT/Config.plist`
-   - Replace `DeepgramAPIKey` with your actual Deepgram API key
-   - Replace `OpenAIAPIKey` with your actual OpenAI API key
-   - Save the file
+   Copy the example configuration file:
+   ```bash
+   cp LogicGPT/Config.plist.example LogicGPT/Config.plist
+   ```
    
-   **Option B: .env file (For development/scripts)**
-   - Create a `.env` file in the project root:
-     ```bash
-     echo "OPENAI_API_KEY=your-openai-key-here" > .env
-     ```
-   - The fine-tuning script will use this automatically
-   - Note: The app still needs keys in `Config.plist` to run
+   Edit `LogicGPT/Config.plist` and replace:
+   - `YOUR_DEEPGRAM_API_KEY_HERE` with your Deepgram API key
+   - `YOUR_OPENAI_API_KEY_HERE` with your OpenAI API key
 
-2. **Open the project in Xcode:**
+3. **Open in Xcode:**
    ```bash
    open LogicGPT.xcodeproj
    ```
 
-3. **Build and run:**
+4. **Build and run:**
    - Press `Cmd + R` to build and run
-   - The app will launch with a premium DAW plugin-style interface
+   - Grant required permissions when prompted
 
-4. **Grant permissions:**
-   - **Accessibility:** System Settings → Privacy & Security → Accessibility → Enable LogicGPT
-   - **Input Monitoring:** System Settings → Privacy & Security → Input Monitoring → Enable LogicGPT
-   - **Microphone:** The app will prompt you on first use (for voice mode)
-
-## Fine-Tuning the Intent Engine
-
-The app uses a fine-tuned GPT-3.5-Turbo model for natural language understanding. To create your own fine-tuned model:
-
-1. **Prepare your dataset:**
-   - Format: JSONL file with `{"messages": [...]}` format
-   - See `model/finetune_dataset.jsonl` for examples
-
-2. **Run the fine-tuning script:**
-   ```bash
-   python Scripts/finetune_gpt.py model/finetune_dataset.jsonl
-   ```
+5. **Grant permissions:**
+   - **Microphone**: Prompted automatically on first use (for voice mode)
+   - **Accessibility**: System Settings → Privacy & Security → Accessibility → Enable LogicGPT
+   - **Input Monitoring**: System Settings → Privacy & Security → Input Monitoring → Enable LogicGPT
    
-   The script will:
-   - Upload your dataset to OpenAI
-   - Create a fine-tuning job
-   - Monitor progress and save the model ID to `Config/finetuned_model.txt`
+   **Important**: Quit and restart the app after granting permissions.
 
-3. **Verify the model is loaded:**
-   - The app automatically uses the fine-tuned model if `Config/finetuned_model.txt` exists
-   - Falls back to base `gpt-3.5-turbo` if not found
-   - Check console logs to see which model is being used
-   - **Note:** This project includes a pre-trained fine-tuned model (`ft:gpt-3.5-turbo-0125:personal:logic-voice-control:CkeDdW7h`) trained on 330 examples
-
-**Note:** The fine-tuning script requires an OpenAI API key. You can provide it via:
-- `.env` file in project root (automatically loaded)
-- Environment variable: `export OPENAI_API_KEY='your-key-here'`
-
-The app itself uses the API key from `Config.plist` for runtime operation.
+See [BUILD_INSTRUCTIONS.md](BUILD_INSTRUCTIONS.md) for detailed setup instructions.
 
 ## Usage
 
-### Interface Overview
+### Input Modes
 
-The app features a premium DAW plugin-style interface with:
-- **Dark theme** with neon accent colors (cyan, purple, amber)
-- **Status LED** showing current system state (idle, listening, processing, executing)
-- **Mode toggles** for Input Mode (VOICE/TYPED) and Execution Mode (EXECUTE/EXPLAIN)
-- **Command engine panel** with glowing text input field
-- **Output panel** showing command interpretation and instructions
+**Voice Mode**: 
+- Click "Start Listening" to activate voice capture
+- Speak your command naturally
+- The system processes the final transcript automatically
 
-### Using the App
+**Typed Mode**:
+- Type commands directly in the text field
+- Use `⌘K` to focus the input field
+- Press `Enter` or `⌘↩` to submit
 
-1. **Make sure Logic Pro is running** (required for EXECUTE mode)
-2. **Choose input mode:**
-   - **VOICE**: Click "Start Listening" to use voice commands
-   - **TYPED**: Type commands directly in the text field
-3. **Choose execution mode:**
-   - **EXECUTE**: Performs actions in Logic Pro (requires Logic Pro running)
-   - **EXPLAIN**: Shows step-by-step instructions only (no execution)
-4. **Enter commands:**
-   - Basic: "play", "stop", "record"
-   - Track control: "mute track 1", "unmute track 2"
-   - Effects: "make the drums underwater", "add reverb"
-   - Automation: "pan left slowly", "fade in the drums"
-   - Multi-effect: "make it brighter and punchier"
-   - And 30+ more supported intents
+### Execution Modes
 
-### Keyboard Shortcuts
+**EXECUTE Mode (ON)**:
+- Commands are automatically executed in Logic Pro
+- Requires Logic Pro to be running
+- Shows preview of actions before execution
 
-- **⌘K**: Focus the command input field (typed mode)
-- **⌘↩ (Command+Return)**: Submit the current command
-- **Return/Enter**: Also submits the command (when field is focused)
+**EXPLAIN Mode (OFF)**:
+- Shows step-by-step instructions only
+- No execution occurs—perfect for learning or previewing
+- Works without Logic Pro running
 
-### Voice Mode
+### Example Commands
 
-- Click "Start Listening" to begin voice capture
-- Speak your command clearly
-- The app processes the final transcript automatically
-- Click "Stop Listening" to pause voice capture
+- Basic transport: "play", "stop", "record"
+- Track control: "mute track 1", "solo track 2"
+- Effects: "add reverb to the drums", "make it brighter"
+- Automation: "pan left slowly", "fade in track 3"
+- Complex: "make the drums punchier and brighter"
 
-## Permissions
+The system supports 30+ distinct intents covering transport, effects, automation, and more.
 
-The app requires **three permissions** to function properly:
+## Fine-Tuning
 
-1. **Microphone** - For voice input (prompted automatically)
-2. **Accessibility** - Required for sending keyboard events to Logic Pro
-3. **Input Monitoring** - Required for CGEvent keyboard injection
+The intent understanding engine uses a fine-tuned GPT model trained on 330+ examples of natural language DAW commands. To create your own fine-tuned model:
 
-**See [BUILD_INSTRUCTIONS.md](BUILD_INSTRUCTIONS.md) for detailed permission setup instructions.**
+1. Prepare your dataset in JSONL format (see `model/finetune_dataset.jsonl` for examples)
+2. Run the fine-tuning script:
+   ```bash
+   python Scripts/finetune_gpt.py model/finetune_dataset.jsonl
+   ```
+3. The model ID will be saved to `Config/finetuned_model.txt`
+4. The app automatically uses the fine-tuned model if available, falling back to the base model otherwise
 
-## Supported Intents
+**Note**: Specific fine-tuned model IDs are omitted from the public repository to avoid leaking account-specific resources. See `Config/finetuned_model.txt.example` for setup instructions.
 
-The Unified Intent Engine supports 30+ intents including:
+## Limitations
 
-- **Transport:** play, stop, record, undo
-- **Track Control:** mute, solo, select next/previous track
-- **Volume:** adjust_volume
-- **Effects:** apply_reverb, apply_eq, apply_compression, apply_delay, apply_saturation
-- **Modulation:** apply_chorus, apply_modulation, apply_widening
-- **Filtering:** apply_lowpass_filter, apply_highpass_filter
-- **Panning:** adjust_pan, adjust_stereo_width
-- **Processing:** enhance_transients, quantize, noise_reduction, time_stretch
-- **Automation:** automate_effect (unified automation for filter/volume/pan)
-- **Multi-effect:** multi_effect (combines multiple effects in one command)
+- Requires macOS 13.0+ and Logic Pro installed
+- Some complex operations require manual steps (system provides instructions)
+- Keyboard shortcut execution depends on Logic Pro's key bindings (system adapts automatically)
+- Fine-tuned model performance depends on training data quality
+- Voice mode requires stable internet connection for Deepgram API
+
+## Future Improvements
+
+- Support for more DAW actions and complex workflows
+- Local speech recognition option (no internet required)
+- Multi-DAW support (Ableton Live, Pro Tools, etc.)
+- Context-aware command suggestions
+- User-customizable command vocabulary
+- Batch command execution
+- Voice profile personalization
+
+## Project Structure
+
+```
+LogicGPT/
+├── LogicGPT/              # Main source code
+│   ├── Models/            # Data models (LogicAction, UnifiedIntent)
+│   ├── Prompts/           # LLM system prompts
+│   ├── UI/                # SwiftUI components
+│   └── Config.plist.example  # Configuration template
+├── Config/                # Configuration files
+│   └── finetuned_model.txt.example  # Model ID template
+├── Scripts/               # Utility scripts
+│   └── finetune_gpt.py    # Fine-tuning automation
+├── model/                 # Training dataset and tools
+│   └── finetune_dataset.jsonl  # Training examples
+└── README.md              # This file
+```
+
+## Architecture
+
+- **DeepgramManager**: Handles real-time speech recognition via WebSocket
+- **UnifiedIntentEngine**: Processes natural language and extracts structured intents
+- **LogicController**: Executes commands via HID keyboard event injection
+- **LogicKeybindingManager**: Reads and adapts to user's Logic Pro key bindings
+- **AppState**: Centralized observable state management
+- **ContentView**: Premium DAW plugin-style SwiftUI interface
 
 ## Troubleshooting
 
 ### API Key Issues
-
-- **"Deepgram API key not configured"**: 
-  - Add your Deepgram API key to `LogicGPT/Config.plist` under `DeepgramAPIKey`
-  - Restart the app after adding the key
-
-- **"OpenAI API key missing"**: 
-  - Add your OpenAI API key to `LogicGPT/Config.plist` under `OpenAIAPIKey`
-  - Or create a `.env` file in the project root (for fine-tuning scripts)
-  - The app requires the key in `Config.plist` to function
-
-### Logic Pro Issues
-
-- **"Logic Pro is not running"**: 
-  - Open Logic Pro before using EXECUTE mode
-  - This error only appears in EXECUTE mode (EXPLAIN mode works without Logic Pro)
+- Ensure `Config.plist` contains valid API keys (copy from `.example` file)
+- Restart the app after adding keys
 
 ### Permission Issues
+- Check System Settings → Privacy & Security for all three permissions
+- Quit and restart the app after granting permissions
+- The app must be built and run at least once to appear in System Settings
 
-- **Microphone not working**: 
-  - Check System Settings > Privacy & Security > Microphone
-  - Ensure LogicGPT has permission
-  - Restart the app after granting permission
+### Logic Pro Issues
+- Ensure Logic Pro is running for EXECUTE mode
+- Check that required keyboard shortcuts are bound in Logic Pro preferences
+- The system automatically adapts to your key bindings
 
-- **"Permission denied" or keyboard events not working**: 
-  - Ensure **Accessibility** permission is enabled: System Settings → Privacy & Security → Accessibility
-  - Ensure **Input Monitoring** permission is enabled: System Settings → Privacy & Security → Input Monitoring
-  - **Quit and restart** the app after granting permissions
-  - The app must be built and run at least once for it to appear in System Settings
+See [BUILD_INSTRUCTIONS.md](BUILD_INSTRUCTIONS.md) for detailed troubleshooting.
 
-### App Issues
+## License
 
-- **App not found in System Settings**: 
-  - Make sure you've built the app at least once in Xcode
-  - The app must be run from Xcode or launched as a .app bundle
+[Add license information here]
 
-- **Fine-tuned model not loading**: 
-  - Check that `Config/finetuned_model.txt` exists and contains a valid model ID
-  - The file should be in the project root `Config/` directory
-  - The app will fall back to base `gpt-3.5-turbo` if the file is not found
-  - Check Xcode console logs to see which model is being used
+## Acknowledgments
 
-- **Commands not being recognized**: 
-  - Ensure you're using the fine-tuned model (check console logs)
-  - Try commands from your training dataset
-  - Check that OpenAI API key is valid and has sufficient credits
-
-## Project Structure
-
-This is a standard Xcode macOS App project:
-
-```
-LogicGPT/
-├── LogicGPT.xcodeproj/    # Xcode project
-├── LogicGPT/              # Source files
-│   ├── Models/                     # Data models (LogicAction, UnifiedIntent, etc.)
-│   ├── Prompts/                    # System prompts for LLM
-│   ├── UI/                         # UI components (PluginColors, PluginComponents)
-│   ├── Config.plist                # API keys configuration
-│   └── [Other Swift files]
-├── Config/                         # Configuration files
-│   └── finetuned_model.txt         # Fine-tuned model ID (auto-generated)
-├── Scripts/                        # Utility scripts
-│   └── finetune_gpt.py             # Fine-tuning automation script
-├── model/                          # Fine-tuning dataset and tools
-│   └── finetune_dataset.jsonl      # Training dataset (330 examples)
-└── README.md                       # This file
-```
-
-For detailed build instructions, see [BUILD_INSTRUCTIONS.md](BUILD_INSTRUCTIONS.md).
-
-## Architecture
-
-- **DeepgramManager**: Handles voice recognition via Deepgram WebSocket API
-- **UnifiedIntentEngine**: GPT-3.5-Turbo fine-tuned model for intent parsing
-- **LogicController**: Executes commands in Logic Pro via HID keyboard events
-- **LogicKeybindingManager**: Reads and validates Logic Pro key bindings
-- **AppState**: Centralized observable state management
-- **ContentView**: Premium DAW plugin-style UI with SwiftUI
-
-## Technology Stack
-
-- **SwiftUI**: Modern declarative UI framework
-- **Deepgram**: Real-time speech recognition
-- **OpenAI GPT-3.5-Turbo**: Fine-tuned for intent classification
-- **CoreGraphics/CGEvent**: Keyboard event injection
-- **AppKit**: macOS integration and permissions
-
+Built as a course project for Carnegie Mellon University's Human-AI Interaction course, exploring principles of transparency, user control, and keeping humans in the loop of AI-assisted creative tools.

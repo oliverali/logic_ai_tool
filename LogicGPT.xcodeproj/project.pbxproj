@@ -1,0 +1,401 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 63;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		43C24CD32A233082071C9A30 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = F05C4A85F4BBBB63F19B520A /* AppState.swift */; };
+		4B09C4AA3EC468039C3CF867 /* UnifiedIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01E4D0C7670C3931564D553A /* UnifiedIntent.swift */; };
+		4F5F1D3B56AD60955E663BB2 /* ContentView_Redesigned.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8685C25CB1B974F113473383 /* ContentView_Redesigned.swift */; };
+		5234BCF194E1A25AECED784A /* LogicKeybindingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCD3AD091BC06219D11705F5 /* LogicKeybindingManager.swift */; };
+		5667F8EF7AADD37528E102E4 /* ContentView_Original.swift.backup in Resources */ = {isa = PBXBuildFile; fileRef = F5BC90D2DBCBFAEE64108D12 /* ContentView_Original.swift.backup */; };
+		706089E98E3C982F3D6B504B /* CommandParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80BDFCE7DE48A383C7A42036 /* CommandParser.swift */; };
+		72B16E73E1F60358C6F59162 /* PluginColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FB1ED57AC27A4ECB8E75581 /* PluginColors.swift */; };
+		73DE22F7811A51FEC71F5325 /* PluginComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01D7D05BB59DFF0357A39C4 /* PluginComponents.swift */; };
+		8079B5E807F5B751E1C860E1 /* ConfigLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B483CB1772BBD1F7F176496 /* ConfigLoader.swift */; };
+		814720028D4C2BB62FA8269F /* LogicAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E7436060DC003E1AC522396 /* LogicAction.swift */; };
+		94EDD41C794B275DBA2E0F0F /* DeepgramManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6D2B0513EA41FE5BC3F3F2C /* DeepgramManager.swift */; };
+		C296271094398DD033719F9C /* UnifiedEnginePrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = F59CCEF4D551C84FA54B1CE1 /* UnifiedEnginePrompt.swift */; };
+		CFD6CC5586BF8C18DDE69CED /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 103693E2A8D04DE56E0EED0A /* ContentView.swift */; };
+		E251825B7B72693646063345 /* LogicGPTApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B04F2A64028930BA40D6B7A /* LogicGPTApp.swift */; };
+		E27B9B370B85EFACB09B058C /* LogicController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B214EDBBDD79722F67268706 /* LogicController.swift */; };
+		FFDEC370119ABD42EEDE4C99 /* UnifiedIntentEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCB5CDF77E6AFABB84FE0BD6 /* UnifiedIntentEngine.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		01E4D0C7670C3931564D553A /* UnifiedIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedIntent.swift; sourceTree = "<group>"; };
+		0B04F2A64028930BA40D6B7A /* LogicGPTApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogicGPTApp.swift; sourceTree = "<group>"; };
+		103693E2A8D04DE56E0EED0A /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		6FB1ED57AC27A4ECB8E75581 /* PluginColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PluginColors.swift; sourceTree = "<group>"; };
+		7E7436060DC003E1AC522396 /* LogicAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogicAction.swift; sourceTree = "<group>"; };
+		80BDFCE7DE48A383C7A42036 /* CommandParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandParser.swift; sourceTree = "<group>"; };
+		8685C25CB1B974F113473383 /* ContentView_Redesigned.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView_Redesigned.swift; sourceTree = "<group>"; };
+		9B483CB1772BBD1F7F176496 /* ConfigLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigLoader.swift; sourceTree = "<group>"; };
+		9CB34C9F2BE2C9948D17875F /* LogicGPT.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LogicGPT.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A6D2B0513EA41FE5BC3F3F2C /* DeepgramManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepgramManager.swift; sourceTree = "<group>"; };
+		B214EDBBDD79722F67268706 /* LogicController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogicController.swift; sourceTree = "<group>"; };
+		B59AE01E362D2523933342D5 /* LogicGPT.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LogicGPT.entitlements; sourceTree = "<group>"; };
+		DCD3AD091BC06219D11705F5 /* LogicKeybindingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogicKeybindingManager.swift; sourceTree = "<group>"; };
+		F01D7D05BB59DFF0357A39C4 /* PluginComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PluginComponents.swift; sourceTree = "<group>"; };
+		F05C4A85F4BBBB63F19B520A /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		F59CCEF4D551C84FA54B1CE1 /* UnifiedEnginePrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedEnginePrompt.swift; sourceTree = "<group>"; };
+		F5BC90D2DBCBFAEE64108D12 /* ContentView_Original.swift.backup */ = {isa = PBXFileReference; lastKnownFileType = text; path = ContentView_Original.swift.backup; sourceTree = "<group>"; };
+		FCB5CDF77E6AFABB84FE0BD6 /* UnifiedIntentEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedIntentEngine.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1599AC78E3FE634D9BCEEDD2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				9CB34C9F2BE2C9948D17875F /* LogicGPT.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		2F00138E4E8EDFA0CA9E8608 /* LogicGPT */ = {
+			isa = PBXGroup;
+			children = (
+				F05C4A85F4BBBB63F19B520A /* AppState.swift */,
+				80BDFCE7DE48A383C7A42036 /* CommandParser.swift */,
+				9B483CB1772BBD1F7F176496 /* ConfigLoader.swift */,
+				F5BC90D2DBCBFAEE64108D12 /* ContentView_Original.swift.backup */,
+				8685C25CB1B974F113473383 /* ContentView_Redesigned.swift */,
+				103693E2A8D04DE56E0EED0A /* ContentView.swift */,
+				A6D2B0513EA41FE5BC3F3F2C /* DeepgramManager.swift */,
+				B214EDBBDD79722F67268706 /* LogicController.swift */,
+				B59AE01E362D2523933342D5 /* LogicGPT.entitlements */,
+				0B04F2A64028930BA40D6B7A /* LogicGPTApp.swift */,
+				DCD3AD091BC06219D11705F5 /* LogicKeybindingManager.swift */,
+				FCB5CDF77E6AFABB84FE0BD6 /* UnifiedIntentEngine.swift */,
+				F2B536EDCFF5A720B4C324F4 /* Models */,
+				9EE235F5C22115816D3C57DA /* Prompts */,
+				6F1D743801CC599B629871D4 /* UI */,
+			);
+			path = LogicGPT;
+			sourceTree = "<group>";
+		};
+		6F1D743801CC599B629871D4 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				6FB1ED57AC27A4ECB8E75581 /* PluginColors.swift */,
+				F01D7D05BB59DFF0357A39C4 /* PluginComponents.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		9EE235F5C22115816D3C57DA /* Prompts */ = {
+			isa = PBXGroup;
+			children = (
+				F59CCEF4D551C84FA54B1CE1 /* UnifiedEnginePrompt.swift */,
+			);
+			path = Prompts;
+			sourceTree = "<group>";
+		};
+		A4A83651EAB8F9EE008C9B65 = {
+			isa = PBXGroup;
+			children = (
+				2F00138E4E8EDFA0CA9E8608 /* LogicGPT */,
+				1599AC78E3FE634D9BCEEDD2 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F2B536EDCFF5A720B4C324F4 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				7E7436060DC003E1AC522396 /* LogicAction.swift */,
+				01E4D0C7670C3931564D553A /* UnifiedIntent.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		01A7C0872F01DD4B641A053E /* LogicGPT */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 99C3B8979ED0F30959D4C246 /* Build configuration list for PBXNativeTarget "LogicGPT" */;
+			buildPhases = (
+				9DF39289C64DDA4E27CA5086 /* Sources */,
+				D2C0EC5CB3F0C1E65E92E14B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LogicGPT;
+			packageProductDependencies = (
+			);
+			productName = LogicGPT;
+			productReference = 9CB34C9F2BE2C9948D17875F /* LogicGPT.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F72929B32F81D693514EBE8C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					01A7C0872F01DD4B641A053E = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 0442D216D515C1DED6FD65CA /* Build configuration list for PBXProject "LogicGPT" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = A4A83651EAB8F9EE008C9B65;
+			minimizedProjectReferenceProxies = 1;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				01A7C0872F01DD4B641A053E /* LogicGPT */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		D2C0EC5CB3F0C1E65E92E14B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5667F8EF7AADD37528E102E4 /* ContentView_Original.swift.backup in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		9DF39289C64DDA4E27CA5086 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				43C24CD32A233082071C9A30 /* AppState.swift in Sources */,
+				706089E98E3C982F3D6B504B /* CommandParser.swift in Sources */,
+				8079B5E807F5B751E1C860E1 /* ConfigLoader.swift in Sources */,
+				CFD6CC5586BF8C18DDE69CED /* ContentView.swift in Sources */,
+				4F5F1D3B56AD60955E663BB2 /* ContentView_Redesigned.swift in Sources */,
+				94EDD41C794B275DBA2E0F0F /* DeepgramManager.swift in Sources */,
+				814720028D4C2BB62FA8269F /* LogicAction.swift in Sources */,
+				E27B9B370B85EFACB09B058C /* LogicController.swift in Sources */,
+				E251825B7B72693646063345 /* LogicGPTApp.swift in Sources */,
+				5234BCF194E1A25AECED784A /* LogicKeybindingManager.swift in Sources */,
+				72B16E73E1F60358C6F59162 /* PluginColors.swift in Sources */,
+				73DE22F7811A51FEC71F5325 /* PluginComponents.swift in Sources */,
+				C296271094398DD033719F9C /* UnifiedEnginePrompt.swift in Sources */,
+				4B09C4AA3EC468039C3CF867 /* UnifiedIntent.swift in Sources */,
+				FFDEC370119ABD42EEDE4C99 /* UnifiedIntentEngine.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		2E0D03D4DE26C0A1CEA36014 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = LogicGPT/LogicGPT.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LogicGPT/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.logicgpt.app;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		3F066D3F374109394CC9DA30 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = LogicGPT/LogicGPT.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LogicGPT/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.logicgpt.app;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		89D88D88993F31A29529040B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F7B52EC2E48C1AE9458740F5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0442D216D515C1DED6FD65CA /* Build configuration list for PBXProject "LogicGPT" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				89D88D88993F31A29529040B /* Debug */,
+				F7B52EC2E48C1AE9458740F5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		99C3B8979ED0F30959D4C246 /* Build configuration list for PBXNativeTarget "LogicGPT" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2E0D03D4DE26C0A1CEA36014 /* Debug */,
+				3F066D3F374109394CC9DA30 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F72929B32F81D693514EBE8C /* Project object */;
+}

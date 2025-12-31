@@ -94,7 +94,12 @@ class LogicController {
         return true
     }
 
-    /// Sends a HID-level keyboard event with optional modifiers
+    /// Sends a HID-level keyboard event to Logic Pro via CGEvent injection
+    /// 
+    /// System flow: Command intent → Key binding lookup → HID event injection → Logic Pro receives keypress
+    /// Uses low-level CGEvent API to inject keyboard events that Logic Pro receives as if user pressed keys
+    /// Critical safety: Always verifies Logic Pro is frontmost before sending events
+    /// 
     /// Enforces modifier safety and window verification before EVERY HID event
     private func sendHIDKey(_ keyCode: CGKeyCode, modifiers: CGEventFlags = [], validationPassed: Bool = true) {
         print("[HID] Attempting HID send but validation = \(validationPassed)")

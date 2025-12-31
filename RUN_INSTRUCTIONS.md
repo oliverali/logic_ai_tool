@@ -4,8 +4,8 @@
 
 1. **Open the project in Xcode:**
    ```bash
-   cd /Users/oliverali/Documents/GitHub/LogicGPT
-   open Package.swift
+   cd <project-directory>
+   open LogicGPT.xcodeproj
    ```
    This will open the Swift Package in Xcode.
 
@@ -24,7 +24,7 @@
 
 1. **Build the app:**
    ```bash
-   cd /Users/oliverali/Documents/GitHub/LogicGPT
+   cd <project-directory>
    swift build -c release
    ```
 
@@ -41,7 +41,7 @@ If you want to run it as a standalone app without Xcode:
 
 1. **Build the release version:**
    ```bash
-   cd /Users/oliverali/Documents/GitHub/LogicGPT
+   cd <project-directory>
    swift build -c release
    ```
 
@@ -91,8 +91,8 @@ If you want to run it as a standalone app without Xcode:
 
 **Just open in Xcode:**
 ```bash
-cd /Users/oliverali/Documents/GitHub/LogicGPT
-open Package.swift
+cd <project-directory>
+open LogicGPT.xcodeproj
 ```
 
 Then press `Cmd+R` in Xcode to run!

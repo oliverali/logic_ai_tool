@@ -91,7 +91,11 @@ class LogicKeybindingManager {
         loadKeybindings()
     }
 
-    /// Loads key bindings from Logic Pro preferences
+    /// Loads key bindings from Logic Pro's preferences plist file
+    /// 
+    /// System flow: Reads ~/Library/Preferences/com.apple.logic10.plist → Extracts KeyCommands dictionary
+    /// Adapts to user's custom keyboard shortcuts automatically, falls back to Logic Pro defaults if not found
+    /// This allows the app to work with any user's key binding configuration
     func loadKeybindings() {
         userPrefsBindings.removeAll()
         commandMap.removeAll()

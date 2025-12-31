@@ -1,4 +1,9 @@
-ft:gpt-3.5-turbo-0125:personal:logic-voice-control:CkeDdW7h
-
-
+# Fine-tuned Model Configuration
+# 
+# Specific fine-tuned model IDs are omitted from the public repository 
+# to avoid leaking account-specific resources.
+#
+# To use a fine-tuned model, add your model ID on the first line of this file.
+# Example format:
+# ft:gpt-3.5-turbo-0125:personal:logic-voice-control:XXXXX
 

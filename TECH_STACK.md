@@ -765,6 +765,7 @@ enum LogicAction: Equatable {
 - `getFinetunedModelName()`: Load fine-tuned model ID from `Config/finetuned_model.txt`
   - Returns model ID string if file exists
   - Returns nil if file not found (falls back to base model)
+  - **Note**: Specific fine-tuned model IDs are omitted from the public repository to avoid leaking account-specific resources
 
 ### 11. UnifiedEnginePrompt.swift
 **Purpose**: System prompt for GPT-3.5-Turbo fine-tuned model

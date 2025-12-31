@@ -2,7 +2,8 @@
 
 ## Your Fine-Tuned Model
 
-**Model ID:** `ft:gpt-3.5-turbo-0125:personal:logic-voice-control:CkLgyW6J`
+**Model ID:** `ft:gpt-3.5-turbo-0125:personal:logic-voice-control:XXXXX`  
+*Note: Specific model IDs are omitted from the public repository to avoid leaking account-specific resources.*
 
 **Job Details:**
 - Status: ✅ **succeeded**
@@ -18,7 +19,7 @@ The fine-tuned model has been integrated into your app:
 
 **File Updated:** `LogicGPT/UnifiedIntentEngine.swift`
 - Changed from: `gpt-4o-mini` (base model)
-- Changed to: `ft:gpt-3.5-turbo-0125:personal:logic-voice-control:CkLgyW6J` (fine-tuned model)
+- Changed to: `ft:gpt-3.5-turbo-0125:personal:logic-voice-control:XXXXX` (fine-tuned model)
 
 ## Next Steps
 
@@ -65,7 +66,7 @@ If you need to switch back to the base model temporarily:
 
 ---
 
-**Fine-tune job ID:** `ftjob-5evVyhMHvSuP435np1SyM5Hr`  
+**Fine-tune job ID:** `ftjob-XXXXX`  
 **Completed:** Successfully  
 **Model ready to use:** ✅
 
